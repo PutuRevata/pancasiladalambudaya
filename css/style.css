@@ -544,6 +544,7 @@ h1, h2 { font-family: var(--font-judul); font-weight: 600; line-height: 1.1; }
 .bd-kicker { margin: 0 0 16px; color: var(--emas-tua); font-size: .75rem; font-weight: 700; letter-spacing: .16em; line-height: 1.4; text-transform: uppercase; }
 .bd-section__title { margin: 0; color: var(--tinta); font-family: var(--font-judul); font-size: clamp(2.25rem, 5vw, 4rem); font-weight: 600; letter-spacing: -.045em; line-height: 1; text-wrap: balance; }
 .bd-section__lead { max-width: 760px; margin: 22px auto 0; color: rgb(27 26 23 / 78%); font-size: 1rem; line-height: 1.7; }
+.bd-section#ruang-budaya .bd-section__lead, .bd-section#nilai-keseharian .bd-section__lead { max-width: 900px; }
 .bd-section#fakta-atau-mitos .bd-kicker { color: var(--emas); }
 .bd-section#fakta-atau-mitos .bd-section__title { color: var(--kertas); }
 .bd-section#fakta-atau-mitos .bd-section__lead { color: rgb(243 236 221 / 82%); }
@@ -600,6 +601,10 @@ h1, h2 { font-family: var(--font-judul); font-weight: 600; line-height: 1.1; }
 .rb-card:focus-visible, .rb-dialog :focus-visible { outline: 3px solid var(--hijau); outline-offset: 4px; }
 .rb-card__media { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background: linear-gradient(140deg, var(--hijau), var(--tinta) 58%, var(--emas-tua)); }
 .rb-card__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .rb-card__media img { transition: transform 600ms cubic-bezier(.22, .61, .36, 1); }
+  .rb-card:hover .rb-card__media img { transform: scale(1.06); }
+}
 .rb-card__media img[hidden], .rb-dialog__image[hidden] { display: none; }
 .rb-card__shade { position: absolute; inset: 45% 0 0; background: linear-gradient(180deg, transparent, rgb(27 26 23 / 58%)); pointer-events: none; }
 .rb-card__sila { position: absolute; bottom: 16px; left: 16px; z-index: 1; border-color: #fff; color: #fff; background: rgb(27 26 23 / 38%); }
@@ -929,6 +934,7 @@ body.bd-body :focus-visible { outline-color: var(--merah); }
   .menu-panel.is-open .menu-panel__item { opacity: 1; }
   .home-hero__content > * { opacity: 1; animation: none; transform: none; }
   .rb-dialog[open], .rb-dialog.is-closing, .rb-dialog::backdrop { animation: none !important; }
+  .rb-card__media img, .rb-card:hover .rb-card__media img { transform: none; transition: none !important; }
   .home-hero__slide { animation: none; }
   .home-hero__slide--one { opacity: 1; transform: none; }
   .home-hero__scroll { animation: none; }

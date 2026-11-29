@@ -87,7 +87,7 @@
       target.hidden = true;
       wrap.classList.add("is-missing");
     };
-    target.src = `assets/budaya/${item.id}.jpg`;
+    target.src = `assets/ruangBudaya/${item.id}.jpg`;
   }
 
   function makeCard(item, index) {
