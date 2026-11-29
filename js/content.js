@@ -130,14 +130,12 @@ window.contentEtika = {
       sila: "Sila 4",
     },,
     {
-      number: "02",
-      title: "Hormati orang di balik layar",
+      number: "02", title: "Hormati orang di balik layar",
       text: "Minta izin sebelum membagikan foto atau cerita orang lain, dan pikirkan bagaimana perasaanmu bila berada di posisinya.",
       sila: "Sila 2"
     },
     {
-      number: "03",
-      title: "Hargai karya",
+      number: "03", title: "Hargai karya",
       text: "Cantumkan sumber setiap foto, tulisan, atau video yang kamu pakai.",
       sila: "Sila 5"
     }
