@@ -1,16 +1,82 @@
 <!doctype html>
 <html lang="id">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#F3ECDD">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F3ECDD">
   <title>Cek Fakta | Pancasila dalam Budaya</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css"><script src="js/content.js" defer></script><script src="js/script.js" defer></script>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/content.js" defer></script>
+  <script src="js/script.js" defer></script>
 </head>
-<body><header id="site-header"></header><main class="page-shell">
-  <p class="eyebrow">04 / Periksa informasi</p><h1>Cek Fakta</h1>
-  <p class="page-intro">Kerangka untuk mengenali hoaks dan membangun kebiasaan memeriksa informasi sebelum meneruskannya.</p>
-  <section class="placeholder-block"><h2>Kenali sumber</h2><p>Ruang untuk panduan awal dalam menilai sumber, konteks, dan bukti sebuah informasi.</p></section>
-  <section class="placeholder-block"><h2>Periksa kembali</h2><p>Bagian ini kelak memuat langkah-langkah sederhana untuk melakukan verifikasi.</p></section>
-  <section class="placeholder-block"><h2>Berbagi dengan bijak</h2><p>Materi final akan ditambahkan pada tahap berikutnya.</p></section>
-</main><footer id="site-footer"></footer></body></html>
+<body class="cekfakta-page">
+  <header id="site-header"></header>
+  <main>
+    <section class="home-hero cekfakta-hero" aria-labelledby="page-title">
+      <div class="home-hero__slides" aria-hidden="true">
+        <div class="home-hero__slide home-hero__slide--one"></div>
+        <div class="home-hero__slide home-hero__slide--two"></div>
+        <div class="home-hero__slide home-hero__slide--three"></div>
+      </div>
+      <div class="home-hero__shade" aria-hidden="true"></div>
+      <div class="home-hero__content">
+        <p class="home-hero__eyebrow" data-cf-text="page.hero.label"></p>
+        <h1 id="page-title" data-cf-text="page.hero.title"></h1>
+        <p class="home-hero__subtitle cekfakta-hero__subtitle" data-cf-text="page.hero.subtitle"></p>
+        <a class="home-hero__link" data-cf-href="page.hero.href"><span data-cf-text="page.hero.button"></span></a>
+      </div>
+      <a class="home-hero__scroll" href="#langkah" data-cf-aria-label="page.hero.scrollLabel">
+        <img src="assets/down-arrow.svg" width="26" height="26" alt="">
+      </a>
+    </section>
+    <section class="steps-section" id="langkah" aria-labelledby="steps-title">
+      <div class="cekfakta-page__container">
+        <header class="cekfakta-page__section-header">
+          <p class="cekfakta-page__eyebrow" data-cf-text="page.steps.label"></p>
+          <h2 id="steps-title" data-cf-text="page.steps.title"></h2>
+          <p data-cf-text="page.steps.intro"></p>
+        </header>
+        <ol class="steps" data-cf-steps></ol>
+      </div>
+    </section>
+    <section class="factcards-section" id="kartu" aria-labelledby="factcards-title">
+      <div class="cekfakta-page__container">
+        <header class="cekfakta-page__section-header">
+          <p class="cekfakta-page__eyebrow" data-cf-text="page.cards.label"></p>
+          <h2 id="factcards-title" data-cf-text="page.cards.title"></h2>
+          <p data-cf-text="page.cards.intro"></p>
+        </header>
+        <div class="factcards__indicators" data-factcards-indicators></div>
+        <div class="factcards__grid" data-factcards></div>
+      </div>
+    </section>
+    <section class="quiz" id="kuis" aria-labelledby="quiz-title">
+      <div class="cekfakta-page__container cekfakta-page__container--narrow">
+        <header class="cekfakta-page__section-header">
+          <p class="cekfakta-page__eyebrow" data-cf-text="page.quiz.label"></p>
+          <h2 id="quiz-title" data-cf-text="page.quiz.title"></h2>
+          <p data-cf-text="page.quiz.intro"></p>
+        </header>
+        <div class="quiz__panel" data-quiz-panel></div>
+        <p class="visually-hidden" data-quiz-live aria-live="polite"></p>
+      </div>
+    </section>
+    <section class="cekfakta-page__closing" id="penutup-cekfakta" aria-labelledby="closing-title">
+      <div class="cekfakta-page__closing-inner">
+        <div class="cekfakta-page__rule" aria-hidden="true"></div>
+        <h2 id="closing-title" data-cf-text="page.closing.title"></h2>
+        <p data-cf-text="page.closing.copy"></p>
+        <a class="cekfakta-page__button" data-cf-href="page.closing.href">
+          <span data-cf-text="page.closing.button"></span>
+          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3.5 10h12m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"/></svg>
+        </a>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+</body>
+</html>
+

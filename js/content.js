@@ -116,19 +116,19 @@ window.contentBudaya = {
 
 /* Salinan teks untuk preview etika bermedia pada beranda. */
 window.contentEtika = {
-  label: "03 · Etika",
+  label: "03 · ETIKA",
   title: "Bijak Mengelola Informasi",
   intro: "Etika bermedia bukan aturan yang rumit. Ia dimulai dari tiga kebiasaan kecil yang bisa dilakukan hari ini.",
   closing: "Tiga kebiasaan kecil ini adalah wujud nyata sila kedua, keempat, dan kelima di layar kita.",
-  button: "Pelajari Etika Bermedia",
+  button: "Baca Selengkapnya",
   href: "etika.html",
   items: [
     {
       number: "01",
       title: "Saring sebelum sharing",
       text: "Periksa siapa yang menulis, kapan ditulis, dan apakah ada sumber lain yang mengatakan hal yang sama.",
-      sila: "Sila 4"
-    },
+      sila: "Sila 4",
+    },,
     {
       number: "02",
       title: "Hormati orang di balik layar",
@@ -146,33 +146,183 @@ window.contentEtika = {
 
 /* Satu contoh klaim untuk preview cek fakta. */
 window.contentCekfakta = {
-  label: "04 · Cek Fakta",
+  label: "04 · CEK FAKTA",
   title: "Bisakah Kamu Membedakannya?",
   intro: "Coba satu contoh. Baca klaimnya, tebak, lalu lihat faktanya.",
-  claimLabel: "Klaim yang beredar",
-  question: "Menurutmu, klaim ini...",
-  hoaxChoice: "Hoaks",
-  factChoice: "Fakta",
-  claim: "Gempa besar dan tsunami baru saja melanda Bali pada 14 Juli 2026.",
-  verdict: "hoaks",
-  explanation: "BMKG Bali hanya mencatat dua gempa kecil pada 14 Juli 2026, yaitu di Kuta Selatan (magnitudo 2,5) dan Gianyar (magnitudo 2,1). Keduanya tidak memicu tsunami. Video yang beredar memakai rekaman lama dari kejadian di Medan (2025) dan Nusa Penida (2022).",
-  steps: [
-    "Cek informasi gempa dan peringatan tsunami di kanal resmi BMKG, bukan dari video atau pesan berantai.",
-    "Telusuri tanggal dan asal rekaman dengan pencarian gambar balik (misalnya Google Lens) untuk melihat apakah video itu pernah muncul sebelumnya.",
-    "Cari apakah media tepercaya atau pemeriksa fakta sudah membahas klaim yang sama sebelum membagikannya."
-  ],
-  sourcePrefix: "Sumber:",
-  sourceLabel: "INP Polri, 21 Juli 2026 (artikel berbahasa Inggris)",
-  sourceUrl: "https://inp.polri.go.id/artikel/video-claims-of-earthquake-and-tsunami-in-bali-is-fake",
-  factsHeading: "Faktanya",
-  stepsHeading: "Cara memeriksanya",
-  correctGuess: "Tebakanmu benar.",
-  incorrectGuess: "Tebakanmu keliru.",
-  retry: "Coba lagi",
   closing: "Masih ada kartu hoaks lain dan lima soal kuis menunggu di halaman Cek Fakta.",
   button: "Ikuti Kuis Lengkapnya",
   href: "cekfakta.html",
-  verdictAnnouncement: "Putusan: "
+  question: "Menurutmu, klaim ini...",
+  hoaxChoice: "Hoaks",
+  factChoice: "Fakta",
+  correctGuess: "Tebakanmu benar.",
+  incorrectGuess: "Tebakanmu keliru.",
+  verdictAnnouncement: "Putusan: ",
+  retry: "Coba lagi",
+  sourcePrefix: "Sumber:",
+  cards: [
+    {
+      type: "Video lama",
+      claim: "Gempa besar dan tsunami baru saja melanda Bali pada 14 Juli 2026.",
+      verdict: "hoaks",
+      explanation: "BMKG Bali hanya mencatat dua gempa kecil pada 14 Juli 2026, yaitu di Kuta Selatan (magnitudo 2,5) dan Gianyar (magnitudo 2,1). Keduanya tidak memicu tsunami. Video yang beredar memakai rekaman lama dari kejadian di Medan (2025) dan Nusa Penida (2022).",
+      steps: [
+        "Cek informasi gempa dan peringatan tsunami di kanal resmi BMKG, bukan dari video atau pesan berantai.",
+        "Telusuri tanggal dan asal rekaman dengan pencarian gambar balik (misalnya Google Lens) untuk melihat apakah video itu pernah muncul sebelumnya.",
+        "Cari apakah media tepercaya atau pemeriksa fakta sudah membahas klaim yang sama sebelum membagikannya."
+      ],
+      sourceLabel: "INP Polri, 21 Juli 2026 (artikel berbahasa Inggris)",
+      sourceUrl: "https://inp.polri.go.id/artikel/video-claims-of-earthquake-and-tsunami-in-bali-is-fake"
+    },
+    {
+      type: "Memancing panik",
+      claim: "Internet di seluruh Indonesia akan dimatikan selama tiga hari, 25 sampai 27 September 2026, karena gangguan satelit.",
+      verdict: "hoaks",
+      explanation: "Komdigi memastikan kabar ini hoaks. Surat edaran yang beredar adalah dokumen palsu yang memakai kop dan tanda tangan kementerian. Jaringan seluler, serat optik, perbankan, dan ATM tetap berjalan normal. Polisi dan Komdigi memburu pembuat dan penyebar dokumen palsu itu.",
+      steps: [
+        "Cek pengumuman di situs dan akun resmi Komdigi sebelum percaya atau meneruskan surat edaran.",
+        "Cari apakah media tepercaya memberitakan pengumuman yang sama.",
+        "Jangan panik dan jangan ikut menarik uang tunai atau menyebarkan pesan itu sebelum ada konfirmasi resmi."
+      ],
+      sourceLabel: "Viva, 25 September 2026",
+      sourceUrl: "https://gadget.viva.co.id/gadget/52496-heboh-isu-pemadaman-internet-nasional-komdigi-hoaks"
+    },
+    {
+      type: "Tanpa sumber",
+      claim: "Ditjen Bimas Hindu Kemenag meresmikan program bantuan pasraman dan pembangunan pura. Umat Hindu bisa mendaftar dengan KTP asli dan buku rekening.",
+      verdict: "hoaks",
+      explanation: "Tidak ada pengumuman resmi Ditjen Bimas Hindu tentang program itu, dan tidak ada pemberitaan Kompas TV yang logonya dipakai di video tersebut. Pemeriksaan dengan alat deteksi AI menunjukkan audio video itu 90,9% terindikasi buatan AI. Bantuan pura yang asli melalui seleksi dan verifikasi, bukan pendaftaran lewat unggahan media sosial.",
+      steps: [
+        "Periksa informasi di akun resmi dan situs bimashindu.kemenag.go.id.",
+        "Waspadai ajakan menyerahkan KTP dan data rekening lewat unggahan media sosial.",
+        "Cari pemberitaan media tepercaya atau pemeriksa fakta. Jika tidak ada yang memberitakan, jangan percaya dulu."
+      ],
+      sourceLabel: "Antara, 31 Oktober 2026",
+      sourceUrl: "https://www.antaranews.com/berita/5822963/hoaks-kemenag-resmikan-program-bantuan-pasraman-dan-pembangunan-pura"
+    },
+    {
+      type: "Ternyata benar",
+      claim: "Saat Hari Raya Nyepi, layanan data seluler di Bali dimatikan selama 24 jam.",
+      verdict: "fakta",
+      explanation: "Benar. Untuk menghormati Hari Suci Nyepi pada 19 Maret 2026, Komdigi mengimbau operator menonaktifkan layanan data seluler dan siaran IPTV di Bali selama 24 jam. Layanan di tempat vital seperti rumah sakit, bandara, dan kantor polisi tetap dijaga. Pengumumannya resmi dan disampaikan operator lewat SMS.",
+      steps: [
+        "Cari surat edaran atau pengumuman resmi dari Komdigi atau Pemprov Bali.",
+        "Lihat apakah media tepercaya memberitakan hal yang sama, lengkap dengan tanggalnya.",
+        "Bandingkan dengan hoaks: kabar yang benar datang dari sumber resmi, berlaku di wilayah dan waktu yang jelas, dan diumumkan terbuka."
+      ],
+      sourceLabel: "CNBC Indonesia, 18 Maret 2026",
+      sourceUrl: "https://www.cnbcindonesia.com/tech/20260318192749-37-720163/pemerintah-imbau-provider-matikan-internet-24-jam-saat-nyepi-di-bali"
+    }
+  ],  page: {
+    hero: {
+      label: "PERIKSA DULU, BAGIKAN KEMUDIAN",
+      title: "Hoaks atau Bukan?",
+      subtitle: "Baca klaimnya, tebak jawabannya, lalu lihat faktanya. Gampang, dan kamu jadi lebih paham ciri-ciri kabar hoaks.",
+      button: "Coba Sekarang",
+      href: "#langkah",
+      scrollLabel: "Lanjut ke empat cara pemeriksaan"
+    },
+    steps: {
+      label: "Cara mengecek kabar",
+      title: "Empat Cara Mudah Mengecek Kabar",
+      intro: "Tidak perlu alat canggih. Empat kebiasaan ini bisa kamu lakukan dalam hitungan detik, langsung dari ponsel.",
+      items: [
+        { title: "Baca sampai habis", text: "Jangan berhenti di judulnya. Judul sering dibuat heboh supaya orang cepat percaya dan ikut membagikan." },
+        { title: "Cek siapa yang bilang", text: "Siapa penulisnya? Apakah ada lembaga atau media yang jelas? Kabar tanpa sumber layak diragukan." },
+        { title: "Lihat tanggalnya", text: "Banyak hoaks memakai kejadian lama yang dibilang baru terjadi. Pastikan kapan kejadiannya." },
+        { title: "Cari kabar yang sama", text: "Coba cari di media tepercaya atau situs cek fakta. Kalau tidak ada yang memberitakan, jangan buru-buru percaya." }
+      ],
+    },
+    cards: {
+      label: "Uji tebakanmu",
+      title: "Hoaks atau Fakta?",
+      intro: "Baca klaimnya, tebak, lalu balik kartunya untuk melihat faktanya.",
+      indicatorsLabel: "Indikator empat kartu cek fakta",
+      factsHeading: "Faktanya",
+      stepsHeading: "Cara memeriksanya",
+      indicatorLabel: "Kartu",
+      unansweredLabel: "belum dijawab",
+      correctAnswerLabel: "jawaban benar",
+      incorrectAnswerLabel: "jawaban keliru"
+    },
+    quiz: {
+      label: "05 Soal",
+      title: "Kuis Cepat: Seberapa Jeli Kamu?",
+      intro: "Pilih jawaban yang menurutmu paling tepat. Setelah itu kamu akan melihat penjelasannya.",
+      checkButton: "Periksa Jawaban",
+      nextButton: "Soal Berikutnya",
+      resultButton: "Lihat Hasil",
+      retryButton: "Ulangi Kuis",
+      questionLabel: "Soal",
+      finishedAnnouncement: "Kuis selesai.",
+      scoreAnnouncementLabel: "Skor",
+      ofLabel: "dari",
+      correctFeedback: "Jawabanmu benar.",
+      incorrectFeedback: "Jawabanmu belum tepat.",
+      success: "Sempurna. Kamu jeli membaca kabar.",
+      good: "Bagus. Sedikit lagi, dan kamu makin sulit dikelabui.",
+      retry: "Tidak apa-apa. Baca lagi empat cara di atas, lalu coba lagi.",
+      commitLink: "Lanjut ke Komitmen",
+      items: [
+        {
+          question: "Sebuah pesan berantai bertuliskan 'SEBARKAN SEKARANG! Jangan sampai terlambat!' tanpa menyebut sumber. Apa tanda yang paling patut dicurigai?",
+          options: [
+            { text: "Desakan untuk segera menyebarkan tanpa sumber yang jelas", correct: true },
+            { text: "Pesannya ditulis dalam bahasa Indonesia" },
+            { text: "Pesannya memuat beberapa emoji" },
+            { text: "Pesannya dikirim oleh teman dekat" }
+          ],
+          explanation: "Desakan menyebarkan cepat tanpa sumber adalah pola umum hoaks. Teman dekat pun bisa meneruskan kabar keliru tanpa sadar."
+        },
+        {
+          question: "Kamu menerima video yang katanya menunjukkan bencana yang baru terjadi di daerahmu. Apa langkah pertama yang paling tepat sebelum membagikannya?",
+          options: [
+            { text: "Memeriksa kanal resmi seperti BMKG atau BNPB", correct: true },
+            { text: "Membagikannya dulu agar orang lain waspada" },
+            { text: "Menunggu sampai banyak orang membagikannya" },
+            { text: "Menambahkan tulisan 'hati-hati' lalu membagikannya" }
+          ],
+          explanation: "Kanal resmi adalah rujukan paling cepat dan tepercaya untuk kabar bencana. Membagikan sebelum memeriksa bisa memicu kepanikan."
+        },
+        {
+          question: "Sebuah video viral diklaim 'baru terjadi kemarin', tetapi kamu ragu. Cara apa yang paling membantu memeriksa asal video itu?",
+          options: [
+            { text: "Mencari asal dan tanggal rekaman lewat pencarian gambar balik", correct: true },
+            { text: "Melihat berapa banyak orang yang menyukai video itu" },
+            { text: "Menebak dari kualitas gambarnya" },
+            { text: "Menanyakan di kolom komentar video itu" }
+          ],
+          explanation: "Pencarian gambar balik dapat menunjukkan apakah rekaman itu sudah pernah muncul sebelumnya. Jumlah suka tidak membuktikan kebenaran."
+        },
+        {
+          question: "Sebuah kabar sudah dibagikan puluhan ribu kali. Apa artinya?",
+          options: [
+            { text: "Belum tentu benar, kabar keliru pun bisa menyebar luas", correct: true },
+            { text: "Pasti benar karena banyak yang membagikan" },
+            { text: "Pasti hoaks karena terlalu viral" },
+            { text: "Benar jika yang membagikan akun terverifikasi" }
+          ],
+          explanation: "Popularitas bukan bukti kebenaran. Kabar yang benar maupun keliru bisa menyebar luas, jadi tetap perlu diperiksa."
+        },
+        {
+          question: "Kamu mendapati temanmu membagikan kabar yang ternyata hoaks. Sikap mana yang paling bijak?",
+          options: [
+            { text: "Memberitahunya dengan sopan sambil menyertakan sumber bantahan", correct: true },
+            { text: "Mengabaikannya agar tidak ribut" },
+            { text: "Menyindirnya di kolom komentar" },
+            { text: "Membagikan ulang kabar itu sambil mengejeknya" }
+          ],
+          explanation: "Mengoreksi dengan sopan dan bersumber membantu menghentikan penyebaran tanpa merendahkan siapa pun, sejalan dengan semangat saling menghargai."
+        }
+      ]
+    },
+    closing: {
+      title: "Sudah Tahu Caranya. Sekarang Berjanji.",
+      copy: "Memeriksa sebelum membagikan baru berarti bila menjadi kebiasaan. Tuliskan komitmenmu dan bagikan kartunya.",
+      button: "Lanjut ke Komitmen",
+      href: "komitmen.html"
+    }
+  }
 };
 
 /* Salinan teks untuk preview kartu komitmen pada beranda. */
@@ -228,3 +378,9 @@ window.contentFooter = {
   kembaliKeAtas: "Kembali ke atas",
   logoAlt: "Pancasila dalam Budaya"
 };
+
+
+
+
+
+

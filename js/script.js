@@ -261,6 +261,13 @@
         text.className = "etika__text";
         text.textContent = item.text;
         main.append(title, text);
+        if (item.linkLabel && item.link) {
+          const followup = document.createElement("a");
+          followup.className = "etika__row-link";
+          followup.href = item.link;
+          followup.textContent = item.linkLabel;
+          main.append(followup);
+        }
 
         const sila = document.createElement("span");
         sila.className = "etika__sila";
@@ -273,111 +280,318 @@
     }
   }
 
+  const makeNode = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (typeof text === "string") node.textContent = text;
+    return node;
+  };
+  const createRadioOption = ({ name, value, text, checked = false, labelClass, indicatorClass, textClass }) => {
+    const label = makeNode("label", labelClass);
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = name;
+    input.value = String(value);
+    input.checked = checked;
+    const indicator = makeNode("span", indicatorClass);
+    indicator.setAttribute("aria-hidden", "true");
+    const optionText = makeNode("span", textClass, text);
+    label.classList.toggle("is-selected", checked);
+    label.append(input, indicator, optionText);
+    return { label, input };
+  };
+  const makeMark = (kind, className) => {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 20 20");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    svg.classList.add(className);
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", kind === "check" ? "m4 10 4 4 8-8" : "m5 5 10 10m0-10L5 15");
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", "currentColor");
+    path.setAttribute("stroke-width", "2");
+    path.setAttribute("stroke-linecap", "round");
+    path.setAttribute("stroke-linejoin", "round");
+    svg.append(path);
+    return svg;
+  };
+
   const cekfaktaContent = window.contentCekfakta;
   if (cekfaktaContent) {
-    document.querySelectorAll("[data-cekfakta-text]").forEach((element) => {
-      const value = cekfaktaContent[element.dataset.cekfaktaText];
-      if (typeof value === "string") element.textContent = value;
+    document.querySelectorAll("[data-cekfakta-text]").forEach((el) => {
+      const value = cekfaktaContent[el.dataset.cekfaktaText];
+      if (typeof value === "string") el.textContent = value;
     });
-    const quizLink = document.querySelector("[data-cekfakta-link]");
-    if (quizLink) quizLink.href = cekfaktaContent.href;
-
-    const cardRoot = document.querySelector("[data-cekfakta-card]");
-    if (cardRoot) {
-      const makeElement = (tag, className, text) => {
-        const element = document.createElement(tag);
-        if (className) element.className = className;
-        if (typeof text === "string") element.textContent = text;
-        return element;
-      };
-
-      const cardInner = makeElement("div", "cekfakta__inner");
-      const front = makeElement("div", "cekfakta__face cekfakta__face--front");
-      const back = makeElement("div", "cekfakta__face cekfakta__face--back");
-      // Both faces occupy one grid cell so the card height follows the longer answer side.
-      front.style.gridArea = "1 / 1";
-      back.style.gridArea = "1 / 1";
-      front.style.overflow = "visible";
-      back.style.overflow = "visible";
-      const claimLabel = makeElement("p", "cekfakta__claim-label", cekfaktaContent.claimLabel);
-      const claim = makeElement("blockquote", "cekfakta__claim", cekfaktaContent.claim);
-      const question = makeElement("p", "cekfakta__question", cekfaktaContent.question);
-      const choices = makeElement("div", "cekfakta__choices");
-      const hoaxButton = makeElement("button", "cekfakta__choice", cekfaktaContent.hoaxChoice);
-      const factButton = makeElement("button", "cekfakta__choice", cekfaktaContent.factChoice);
-      hoaxButton.type = factButton.type = "button";
-      choices.append(hoaxButton, factButton);
-      front.append(claimLabel, claim, question, choices);
-
+    const previewLink = document.querySelector("[data-cekfakta-link]");
+    if (previewLink) previewLink.href = cekfaktaContent.href;
+    const page = cekfaktaContent.page;
+    const valueAt = (path) => path.split(".").reduce((value, key) => value && value[key], cekfaktaContent);
+    document.querySelectorAll("[data-cf-text]").forEach((el) => {
+      const value = valueAt(el.dataset.cfText);
+      if (typeof value === "string") el.textContent = value;
+    });
+    document.querySelectorAll("[data-cf-aria-label]").forEach((el) => {
+      const value = valueAt(el.dataset.cfAriaLabel);
+      if (typeof value === "string") el.setAttribute("aria-label", value);
+    });
+    document.querySelectorAll("[data-cf-href]").forEach((el) => {
+      const value = valueAt(el.dataset.cfHref);
+      if (typeof value === "string") el.href = value;
+    });
+    const stepList = document.querySelector("[data-cf-steps]");
+    if (stepList) {
+      page.steps.items.forEach((item, index) => {
+        const row = makeNode("li", "steps__item");
+        row.style.setProperty("--i", String(index));
+        const number = makeNode("span", "steps__number", String(index + 1).padStart(2, "0"));
+        number.setAttribute("aria-hidden", "true");
+        const title = makeNode("h3", "steps__title", item.title);
+        const text = makeNode("p", "steps__text", item.text);
+        row.append(number, title, text);
+        stepList.append(row);
+      });
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduceMotion || !("IntersectionObserver" in window)) stepList.classList.add("is-visible");
+      else {
+        const flowObserver = new IntersectionObserver((entries, observer) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            stepList.classList.add("is-visible");
+            observer.disconnect();
+          }
+        }, { threshold: 0.12 });
+        flowObserver.observe(stepList);
+      }
+    }
+    const buildCard = (root, card, isHome, onAnswer, onReset) => {
+      const old = isHome ? "cekfakta__" : "";
+      root.classList.add("factcard");
+      if (isHome) root.classList.add("cekfakta__card");
+      const inner = makeNode("div", (old + "inner") + " factcard__inner");
+      const front = makeNode("div", (old + "face " + old + "face--front") + " factcard__face factcard__face--front");
+      const back = makeNode("div", (old + "face " + old + "face--back") + " factcard__face factcard__face--back");
+      front.style.gridArea = back.style.gridArea = "1 / 1";
+      front.append(makeNode("p", old + "claim-label factcard__claim-label", card.type));
+      front.append(makeNode("blockquote", old + "claim factcard__claim", card.claim));
+      front.append(makeNode("p", old + "question factcard__question", cekfaktaContent.question));
+      const choices = makeNode("div", old + "choices factcard__choices");
+      const hoax = makeNode("button", old + "choice factcard__choice", cekfaktaContent.hoaxChoice);
+      const fact = makeNode("button", old + "choice factcard__choice", cekfaktaContent.factChoice);
+      hoax.type = fact.type = "button";
+      choices.append(hoax, fact);
+      front.append(choices);
       back.setAttribute("aria-hidden", "true");
       back.inert = true;
-      const verdictRow = makeElement("div", "cekfakta__result-row");
-      const verdictBadge = makeElement("span", `cekfakta__verdict cekfakta__verdict--${cekfaktaContent.verdict}`, cekfaktaContent.verdict.toUpperCase());
-      const guessResult = makeElement("p", "cekfakta__guess-result");
-      verdictRow.append(verdictBadge, guessResult);
-      const factsTitle = makeElement("h3", "cekfakta__facts-title", cekfaktaContent.factsHeading);
-      factsTitle.tabIndex = -1;
-      const explanation = makeElement("p", "cekfakta__explanation", cekfaktaContent.explanation);
-      const stepsTitle = makeElement("h4", "cekfakta__steps-title", cekfaktaContent.stepsHeading);
-      const steps = makeElement("ol", "cekfakta__steps");
-      cekfaktaContent.steps.forEach((step) => steps.append(makeElement("li", "", step)));
-      const source = makeElement("p", "cekfakta__source");
-      source.append(document.createTextNode(`${cekfaktaContent.sourcePrefix} `));
-      const sourceLink = makeElement("a", "", cekfaktaContent.sourceLabel);
-      sourceLink.href = cekfaktaContent.sourceUrl;
+
+      const result = makeNode("div", old + "result-row factcard__result-row");
+      const verdict = makeNode("span", old + "verdict " + old + "verdict--" + card.verdict + " factcard__verdict factcard__verdict--" + card.verdict, card.verdict.toUpperCase());
+      const resultText = makeNode("p", old + "guess-result factcard__guess-result");
+      result.append(verdict, resultText);
+      const facts = makeNode("h3", old + "facts-title factcard__facts-title", page.cards.factsHeading);
+      facts.tabIndex = -1;
+      back.append(result, facts, makeNode("p", old + "explanation factcard__explanation", card.explanation));
+      back.append(makeNode("h4", old + "steps-title factcard__steps-title", page.cards.stepsHeading));
+      const steps = makeNode("ol", old + "steps factcard__steps");
+      card.steps.forEach((text) => steps.append(makeNode("li", "", text)));
+      back.append(steps);
+      const footer = makeNode("div", old + "back-footer factcard__back-footer");
+      const source = makeNode("p", old + "source factcard__source");
+      source.append(document.createTextNode(cekfaktaContent.sourcePrefix + " "));
+      const sourceLink = makeNode("a", "", card.sourceLabel);
+      sourceLink.href = card.sourceUrl;
       sourceLink.target = "_blank";
       sourceLink.rel = "noopener noreferrer";
       source.append(sourceLink);
-      const backFooter = makeElement("div", "cekfakta__back-footer");
-      const retry = makeElement("button", "cekfakta__retry");
+      const retry = makeNode("button", old + "retry factcard__retry", cekfaktaContent.retry);
       retry.type = "button";
-      const retryLabel = makeElement("span", "", cekfaktaContent.retry);
-      const retryIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      retryIcon.setAttribute("viewBox", "0 0 20 20");
-      retryIcon.setAttribute("aria-hidden", "true");
-      retryIcon.setAttribute("focusable", "false");
-      retryIcon.innerHTML = '<path d="M16 8.2A6.2 6.2 0 1 0 16.1 11M16 4.5v4h-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>';
-      retry.append(retryLabel, retryIcon);
-      backFooter.append(source, retry);
-      back.append(verdictRow, factsTitle, explanation, stepsTitle, steps, backFooter);
+      footer.append(source, retry);
+      back.append(footer);
+      root.append(inner);
+      // Both faces share one grid cell, preserving the tallest side's height.
+      inner.append(front, back);
 
-      cardInner.append(front, back);
-      cardRoot.append(cardInner);
-      const liveRegion = document.querySelector("[data-cekfakta-live]");
-      let selectedGuess = null;
-
-      function showAnswer(guess) {
-        selectedGuess = guess;
-        const isCorrect = selectedGuess === cekfaktaContent.verdict;
-        verdictBadge.textContent = cekfaktaContent.verdict.toUpperCase();
-        guessResult.textContent = isCorrect ? cekfaktaContent.correctGuess : cekfaktaContent.incorrectGuess;
-        if (liveRegion) liveRegion.textContent = `${guessResult.textContent} ${cekfaktaContent.verdictAnnouncement}${cekfaktaContent.verdict}.`;
+      const flip = (guess) => {
+        const correct = guess === card.verdict;
+        resultText.textContent = correct ? cekfaktaContent.correctGuess : cekfaktaContent.incorrectGuess;
         front.setAttribute("aria-hidden", "true");
         front.inert = true;
         back.setAttribute("aria-hidden", "false");
         back.inert = false;
-        cardRoot.classList.add("is-flipped");
-        requestAnimationFrame(() => factsTitle.focus());
-      }
-
-      function resetCard() {
-        selectedGuess = null;
-        cardRoot.classList.remove("is-flipped");
+        root.classList.add("is-flipped");
+        if (onAnswer) onAnswer(correct);
+        requestAnimationFrame(() => facts.focus());
+      };
+      const reset = () => {
+        root.classList.remove("is-flipped");
         back.setAttribute("aria-hidden", "true");
         back.inert = true;
         front.setAttribute("aria-hidden", "false");
         front.inert = false;
-        if (liveRegion) liveRegion.textContent = "";
-        requestAnimationFrame(() => hoaxButton.focus());
+        if (onReset) onReset();
+        requestAnimationFrame(() => hoax.focus());
+      };
+      hoax.addEventListener("click", () => flip("hoaks"));
+      fact.addEventListener("click", () => flip("fakta"));
+      retry.addEventListener("click", reset);
+    };
+
+    document.querySelectorAll("[data-cekfakta-card]").forEach((root) => {
+      const live = document.querySelector("[data-cekfakta-live]");
+      buildCard(root, cekfaktaContent.cards[0], true,
+        (correct) => { if (live) live.textContent = (correct ? cekfaktaContent.correctGuess : cekfaktaContent.incorrectGuess) + " " + cekfaktaContent.verdictAnnouncement + cekfaktaContent.cards[0].verdict + "."; },
+        () => { if (live) live.textContent = ""; });
+    });
+
+    const cardGrid = document.querySelector("[data-factcards]");
+    if (cardGrid) {
+      const dots = document.querySelector("[data-factcards-indicators]");
+      if (dots) dots.setAttribute("aria-label", page.cards.indicatorsLabel);
+      const answered = new Map();
+      const paintProgress = () => {
+        dots.replaceChildren();
+        cekfaktaContent.cards.forEach((card, i) => {
+          const dot = makeNode("span", "factcards__indicator");
+          dot.setAttribute("role", "img");
+          dot.setAttribute("aria-label", page.cards.indicatorLabel + " " + (i + 1) + ": " + (answered.has(i) ? (answered.get(i) ? page.cards.correctAnswerLabel : page.cards.incorrectAnswerLabel) : page.cards.unansweredLabel));
+          if (answered.has(i)) {
+            const correct = answered.get(i);
+            dot.classList.add(correct ? "is-correct" : "is-incorrect");
+            dot.append(makeMark(correct ? "check" : "cross", "factcards__indicator-icon"));
+          } else dot.setAttribute("aria-hidden", "true");
+          dots.append(dot);
+        });
+      };
+      cekfaktaContent.cards.forEach((card, i) => {
+        const root = makeNode("article", "factcard");
+        root.dataset.cardIndex = String(i);
+        buildCard(root, card, false, (correct) => { if (!answered.has(i)) answered.set(i, correct); paintProgress(); });
+        cardGrid.append(root);
+      });
+      paintProgress();
+    }
+
+    const quizRoot = document.querySelector("[data-quiz-panel]");
+    if (quizRoot) {
+      const quiz = page.quiz;
+      const live = document.querySelector("[data-quiz-live]");
+      let questions = [];
+      let current = 0;
+      let score = 0;
+      const shuffle = (list) => {
+        const copy = list.slice();
+        for (let i = copy.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      };
+      const resultScreen = () => {
+        quizRoot.replaceChildren();
+        const result = makeNode("div", "quiz__result");
+        result.append(makeNode("p", "quiz__score", score + "/" + questions.length));
+        const message = score === 5 ? quiz.success : score >= 3 ? quiz.good : quiz.retry;
+        result.append(makeNode("p", "quiz__result-message", message));
+        const actions = makeNode("div", "quiz__result-actions");
+        const retry = makeNode("button", "quiz__button quiz__button--check", quiz.retryButton);
+        retry.type = "button";
+        const commit = makeNode("a", "quiz__button quiz__button--next", quiz.commitLink);
+        commit.href = "komitmen.html";
+        actions.append(retry, commit);
+        result.append(actions);
+        quizRoot.append(result);
+        if (live) live.textContent = quiz.finishedAnnouncement + " " + message + " " + quiz.scoreAnnouncementLabel + " " + score + " " + quiz.ofLabel + " " + questions.length + ".";
+        retry.addEventListener("click", start);
+        requestAnimationFrame(() => quizRoot.classList.add("is-entering"));
+        retry.focus();
+      };
+      const showQuestion = () => {
+        quizRoot.classList.remove("is-entering");
+        const item = questions[current];
+        quizRoot.replaceChildren();
+        const progressLabel = makeNode("p", "quiz__progress-label", quiz.questionLabel + " " + (current + 1) + " " + quiz.ofLabel + " " + questions.length);
+        const bar = makeNode("div", "quiz__progress");
+        bar.setAttribute("role", "progressbar");
+        bar.setAttribute("aria-valuemin", "0");
+        bar.setAttribute("aria-valuemax", String(questions.length));
+        bar.setAttribute("aria-valuenow", String(current + 1));
+        bar.setAttribute("aria-label", progressLabel.textContent);
+        const fill = makeNode("span", "quiz__progress-fill");
+        fill.style.width = ((current + 1) / questions.length * 100) + "%";
+        bar.append(fill);
+        const fieldset = makeNode("fieldset", "quiz__fieldset");
+        const legend = makeNode("legend", "quiz__question", item.question);
+        legend.id = "quiz-question";
+        legend.tabIndex = -1;
+        fieldset.setAttribute("aria-labelledby", legend.id);
+        const options = makeNode("div", "quiz__options");
+        const controls = [];
+        shuffle(item.options).forEach((option, index) => {
+          const control = createRadioOption({ name: "cekfakta-answer", value: index, text: option.text, labelClass: "quiz__option", indicatorClass: "quiz__radio", textClass: "quiz__option-text" });
+          const status = makeNode("span", "quiz__option-status");
+          control.label.dataset.correct = option.correct ? "true" : "false";
+          control.label.append(status);
+          options.append(control.label);
+          controls.push({ ...control, option, status });
+          control.input.addEventListener("change", () => {
+            controls.forEach((entry) => entry.label.classList.toggle("is-selected", entry.input.checked));
+            check.disabled = false;
+          });
+        });
+        fieldset.append(legend, options);
+        const feedback = makeNode("div", "quiz__feedback");
+        feedback.hidden = true;
+        feedback.append(makeNode("p", "quiz__explanation", item.explanation));
+        const buttons = makeNode("div", "quiz__controls");
+        const check = makeNode("button", "quiz__button quiz__button--check", quiz.checkButton);
+        check.type = "button";
+        check.disabled = true;
+        const next = makeNode("button", "quiz__button quiz__button--next", current === questions.length - 1 ? quiz.resultButton : quiz.nextButton);
+        next.type = "button";
+        next.hidden = true;
+        buttons.append(check, next);
+        quizRoot.append(progressLabel, bar, fieldset, feedback, buttons);
+        let wasChecked = false;
+        check.addEventListener("click", () => {
+          const selected = controls.find((entry) => entry.input.checked);
+          if (!selected || wasChecked) return;
+          wasChecked = true;
+          const correct = selected.option.correct === true;
+          if (correct) score += 1;
+          controls.forEach((entry) => {
+            entry.input.disabled = true;
+            if (entry.option.correct) {
+              entry.label.classList.add("is-correct");
+              entry.status.append(makeMark("check", "quiz__status-icon"), makeNode("span", "", quiz.correctFeedback));
+            } else if (entry.input.checked) {
+              entry.label.classList.add("is-incorrect");
+              entry.status.append(makeMark("cross", "quiz__status-icon"), makeNode("span", "", quiz.incorrectFeedback));
+            }
+          });
+          feedback.hidden = false;
+          check.hidden = true;
+          next.hidden = false;
+          if (live) live.textContent = (correct ? quiz.correctFeedback : quiz.incorrectFeedback) + " " + item.explanation;
+          next.focus();
+        });
+        next.addEventListener("click", () => {
+          if (current === questions.length - 1) resultScreen();
+          else {
+            current += 1;
+            showQuestion();
+            requestAnimationFrame(() => quizRoot.querySelector(".quiz__question").focus());
+          }
+        });
+        requestAnimationFrame(() => quizRoot.classList.add("is-entering"));
+      };
+      function start() {
+        questions = quiz.items.slice();
+        current = 0;
+        score = 0;
+        showQuestion();
       }
-
-      hoaxButton.addEventListener("click", () => showAnswer("hoaks"));
-      factButton.addEventListener("click", () => showAnswer("fakta"));
-      retry.addEventListener("click", resetCard);
-
+      start();
     }
   }
-
   const komitmenContent = window.contentKomitmen;
   if (komitmenContent) {
     document.querySelectorAll("[data-komitmen-text]").forEach((element) => {
@@ -406,21 +620,15 @@
     if (form && optionsRoot && pledge && previewName && nameInput) {
       const selectedOptions = [];
       komitmenContent.commitments.forEach((text, index) => {
-        const label = document.createElement("label");
-        label.className = "komitmen__option";
-        const input = document.createElement("input");
-        input.type = "radio";
-        input.name = "komitmen-preview-choice";
-        input.value = String(index);
-        input.checked = index === 0;
-        const indicator = document.createElement("span");
-        indicator.className = "komitmen__indicator";
-        indicator.setAttribute("aria-hidden", "true");
-        const optionText = document.createElement("span");
-        optionText.className = "komitmen__option-text";
-        optionText.textContent = text;
-        label.classList.toggle("is-selected", input.checked);
-        label.append(input, indicator, optionText);
+        const { label, input } = createRadioOption({
+          name: "komitmen-preview-choice",
+          value: index,
+          text,
+          checked: index === 0,
+          labelClass: "komitmen__option",
+          indicatorClass: "komitmen__indicator",
+          textClass: "komitmen__option-text"
+        });
         optionsRoot.append(label);
         selectedOptions.push({ input, label, text });
       });
@@ -483,7 +691,12 @@
     [".etika__eyebrow, .etika__title, .etika__intro", 80, 0],
     [".etika__row", 100, 0],
     [".etika__closing-text, .etika__closing-rule, .etika__button", 80, 0],
-    [".cekfakta__eyebrow, .cekfakta__title, .cekfakta__intro", 80, 0],
+    [".etp-section__header > *, .etp-prose > *", 90, 0],
+    [".etp-sila-card, .etp-local-card", 100, 0],
+    [".etp-closing__inner > *", 100, 0],
+    [".et-page #site-footer", 100, 0],
+    [".cekfakta-page__section-header > *", 80, 0],
+    [".factcard, .quiz__panel, .cekfakta-page__closing-inner > *", 100, 0],
     [".cekfakta__card", 100, 100],
     [".cekfakta__closing-text, .cekfakta__button", 80, 0],
     [".komitmen__eyebrow, .komitmen__title, .komitmen__intro, .komitmen__fieldset, .komitmen__name-field, .komitmen__button", 80, 0],
@@ -746,3 +959,9 @@
     }
   }
 })();
+
+
+
+
+
+
