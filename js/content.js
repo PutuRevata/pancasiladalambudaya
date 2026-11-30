@@ -54,8 +54,6 @@ window.contentIsu = {
       silaText: "Martabat manusia di atas rasa penasaran."
     }
   ],
-  closingLabel: "IDENTITAS NASIONAL",
-  closingIndex: "01 /",
   closingHeadline: "Budaya Bali adalah bagian dari kekayaan Indonesia.",
   closingBefore: "Pancasila dan ",
   closingHighlight: "Bhinneka Tunggal Ika",
@@ -382,3 +380,130 @@ window.contentFooter = {
 
 
 
+
+/* Data khusus halaman Komitmen; terpisah dari preview di Beranda. */
+window.contentKomitmenPage = {
+  hero: {
+    label: "TULIS JANJIMU, AJAK TEMANMU",
+    title: "Satu Janji Kecil",
+    copy: "Setelah tahu caranya, saatnya mencoba. Pilih satu kebiasaan baik, buat kartunya, lalu ajak teman-temanmu melakukan hal yang sama.",
+    button: "Buat Kartu Saya",
+    href: "#kartu",
+    scrollLabel: "Gulir ke pembuat kartu",
+    photoPlaceholder: "FOTO: [deskripsi]"
+  },
+  pledge: {
+    label: "Buat kartumu",
+    title: "Pilih Janjimu",
+    intro: "Pilih satu komitmen, tulis namamu, lalu unduh kartunya. Namamu hanya tampil di layar ini dan tidak disimpan.",
+    legend: "Pilih komitmenmu",
+    commitments: [
+      "Saya akan memeriksa sumber sebelum membagikan.",
+      "Saya akan menulis komentar yang menghargai, bukan merendahkan.",
+      "Saya akan meminta izin sebelum membagikan data atau foto orang lain.",
+      "Saya akan mencantumkan sumber karya yang saya pakai."
+    ],
+    nameLabel: "Namamu",
+    namePlaceholder: "Tulis namamu",
+    nameMaxLength: 24,
+    cardTitle: "Saya berkomitmen bijak bermedia.",
+    defaultName: "Namamu",
+    hashtag: "#PancasilaDalamBudaya",
+    previewLabel: "Pratinjau kartu",
+    logoAlt: "Lambang Pancasila dalam Budaya",
+    downloadButton: "Unduh Kartu",
+    shareButton: "Bagikan",
+    copyButton: "Salin Caption",
+    shareUnavailable: "Browser ini belum mendukung berbagi langsung. Gunakan Unduh Kartu, lalu unggah manual.",
+    changedAnnouncement: "Komitmen kartu diperbarui.",
+    nameAnnouncement: "Nama pada kartu diperbarui.",
+    downloadSuccess: "Kartumu sudah tersimpan. Sekarang bagikan ke story-mu.",
+    downloadFailure: "Buka lewat alamat website (bukan file lokal) untuk mengunduh kartu.",
+    shareSuccess: "Kartu siap dibagikan.",
+    shareFailure: "Kartu tidak dapat dibagikan dari browser ini.",
+    copySuccess: "Caption disalin.",
+    copyFailure: "Caption belum dapat disalin. Silakan salin secara manual.",
+    captionTemplate: "Saya berkomitmen bijak bermedia. {komitmen} Kamu mau ikut? #PancasilaDalamBudaya"
+  },
+  share: {
+    label: "Sebarkan kebaikan",
+    title: "Tiga Langkah Berbagi di Media Sosial",
+    steps: [
+      { title: "Unduh kartumu", copy: "Simpan gambarnya ke ponsel atau laptop." },
+      { title: "Buka Instagram atau TikTok", copy: "Pilih Story atau unggahan baru, lalu tambahkan kartumu." },
+      { title: "Ajak temanmu", copy: "Tulis ajakan singkat dan sertakan #PancasilaDalamBudaya." }
+    ],
+    note: "Website ini tidak mengunggah apa pun ke akunmu. Kamu yang memilih kapan dan di mana membagikannya.",
+    accountsLabel: "Akun proyek"
+  },
+  discussion: {
+    label: "Ngobrol bareng",
+    title: "Bagaimana Menurutmu?",
+    intro: "Pendapatmu membantu kami memperbaiki proyek ini. Ceritakan pengalamanmu, sekecil apa pun.",
+    questions: [
+      "Kebiasaan mana yang paling sulit kamu lakukan?",
+      "Pernahkah kamu hampir membagikan kabar yang ternyata keliru?",
+      "Budaya daerah apa yang mengajarkanmu bersikap baik?"
+    ],
+    formButton: "Tulis Pendapatmu",
+    formUrl: "[TAUTAN GOOGLE FORM]",
+    formUnavailable: "Formulir segera hadir",
+    replyNote: "Bisa juga ditanggapi lewat kolom komentar di unggahan kami."
+  },
+  about: {
+    label: "Tentang proyek",
+    title: "Tiga Hal yang Kami Satukan",
+    intro: "Proyek ini merangkai nilai Pancasila, etika mengelola informasi, dan budaya Bali ke dalam satu karya digital.",
+    items: [
+      { title: "Pancasila", copy: "Lima sila sebagai pegangan di dunia maya." },
+      { title: "Etika informasi", copy: "Saring sebelum share, hormati orang di balik layar, hargai karya." },
+      { title: "Budaya Bali", copy: "Lawar, Tari Kecak, gamelan, dan ukiran sebagai teladan." }
+    ],
+    issueNote: "Isu yang diangkat: hoaks, ujaran kebencian, dan pelanggaran privasi."
+  },
+  team: {
+    label: "Di balik proyek",
+    title: "Tim Kami",
+    intro: "Lima orang, lima halaman, satu tujuan.",
+    members: [
+      { name: "[NAMA]", role: "[PERAN]", page: "Beranda", photo: "" },
+      { name: "[NAMA]", role: "[PERAN]", page: "Budaya", photo: "" },
+      { name: "[NAMA]", role: "[PERAN]", page: "Etika", photo: "" },
+      { name: "[NAMA]", role: "[PERAN]", page: "Cek Fakta", photo: "" },
+      { name: "[NAMA]", role: "[PERAN]", page: "Komitmen", photo: "" }
+    ],
+    pageLabel: "Halaman:",
+    caption: "Proyek kelompok mata kuliah Pancasila, ITB STIKOM Bali, kelas BB263."
+  },
+  sources: {
+    title: "Sumber dan Kredit",
+    intro: "Semua data di situs ini berasal dari rujukan berikut. Diakses pada [TANGGAL].",
+    sourcesTitle: "Sumber",
+    creditsTitle: "Kredit visual",
+    links: [
+      { label: "Koran Jakarta, 8 Des 2025", url: "https://koran-jakarta.com/2025-12-08/menkomdigi-ada-1890-konten-hoaks-dalam-setahun-terakhir" },
+      { label: "Metro TV (Microsoft DCI 2020)", url: "https://metrotvnews.com/read/bw6Co3jQ-ini-alasan-warganet-ri-dapat-julukan-netizen-paling-tak-sopan" },
+      { label: "detikInet, 28 Des 2025", url: "https://inet.detik.com/law-and-policy/d-8281251/komdigi-terima-ratusan-aduan-soal-perlindungan-data-pribadi" },
+      { label: "INP Polri, 21 Juli 2026", url: "https://inp.polri.go.id/artikel/video-claims-of-earthquake-and-tsunami-in-bali-is-fake" },
+      { label: "Viva, 25 September 2026", url: "https://gadget.viva.co.id/gadget/52496-heboh-isu-pemadaman-internet-nasional-komdigi-hoaks" },
+      { label: "Antara, 31 Oktober 2026", url: "https://www.antaranews.com/berita/5822963/hoaks-kemenag-resmikan-program-bantuan-pasraman-dan-pembangunan-pura-lewat-media-sosial" },
+      { label: "CNBC Indonesia, 18 Maret 2026", url: "https://www.cnbcindonesia.com/tech/20260318192749-37-720163/pemerintah-imbau-provider-matikan-internet-24-jam-saat-nyepi-di-bali" },
+      { label: "Komdigi, Layanan Aduan Konten", url: "https://jdih.komdigi.go.id/index.php/infografis/view/59" },
+      { label: "Bisnis.com, 10 Maret 2025", url: "https://teknologi.bisnis.com/read/20250310/101/1860077/komdigi-berantas-13-juta-konten-negatif-judi-online-terbanyak" },
+      { label: "Jawa Pos, 25 November 2026", url: "https://www.jawapos.com/teknologi/2611250155/komdigi-tangani-67578-konten-penipuan-daring-aduan-masyarakat-tembus-ratusan-ribu" },
+      { label: "UU Nomor 27 Tahun 2022 (BPK)", url: "https://peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022" }
+    ],
+    credits: [
+      "Foto hero: [SUMBER FOTO HERO].",
+      "Foto budaya: [SUMBER/LISENSI].",
+      "Foto ilustrasi budaya dihasilkan dengan AI.",
+      "Foto patung GWK: [SUMBER FOTO]."
+    ]
+  },
+  closing: {
+    title: "Sampai Jumpa di Linimasa",
+    copy: "Menjaga budaya dan menjaga informasi sama-sama dimulai dari satu jeda kecil. Terima kasih sudah menjelajah.",
+    button: "Kembali ke Beranda",
+    href: "index.html"
+  }
+};
