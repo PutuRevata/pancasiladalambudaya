@@ -664,8 +664,7 @@
     downArrow.height = 26;
     downArrow.alt = "";
     heroScroll.append(downArrow);
-    const photoNote = makePledgeNode("p", "pledge__hero-photo-note", heroData.photoPlaceholder);
-    hero.append(slides, shade, heroContent, heroScroll, photoNote);
+    hero.append(slides, shade, heroContent, heroScroll);
     komitmenPageRoot.append(hero);
 
     const pledgeData = komitmenPageData.pledge;
@@ -919,22 +918,6 @@
     socialNav.hidden = socialLinks.length === 0;
     shareSection.append(shareSteps, shareNote, socialNav);
 
-    const discussionData = komitmenPageData.discussion;
-    const discussion = makePledgeSection("diskusi", "pledge__section pledge__section--paper discuss", discussionData);
-    const discussionPanel = makePledgeNode("div", "discuss__panel");
-    const questions = makePledgeNode("ul", "discuss__questions");
-    discussionData.questions.forEach((question) => questions.append(makePledgeNode("li", "", question)));
-    discussionPanel.append(questions);
-    if (!discussionData.formUrl || discussionData.formUrl.includes("[")) {
-      discussionPanel.append(makePledgeNode("p", "discuss__form-unavailable", discussionData.formUnavailable));
-    } else {
-      const formLink = makePledgeLink(discussionData.formButton, discussionData.formUrl, "discuss__form-link", true);
-      formLink.append(makePledgeArrow("discuss__arrow"));
-      discussionPanel.append(formLink);
-    }
-    discussionPanel.append(makePledgeNode("p", "discuss__note", discussionData.replyNote));
-    discussion.append(discussionPanel);
-
     const aboutData = komitmenPageData.about;
     const about = makePledgeSection("tentang", "pledge__section pledge__section--white about", aboutData);
     const aboutGrid = makePledgeNode("div", "about__grid");
@@ -944,58 +927,6 @@
       aboutGrid.append(entry);
     });
     about.append(aboutGrid, makePledgeNode("p", "about__issue-note", aboutData.issueNote));
-    const siteNav = makePledgeNode("nav", "about__pages");
-    siteNav.setAttribute("aria-label", "Navigasi lima halaman proyek");
-    const sitePages = makePledgeNode("ol", "about__page-list");
-    (window.SITE_CONTENT?.pages || []).forEach((item, index) => {
-      const li = makePledgeNode("li", "about__page-item");
-      li.append(makePledgeLink(String(index + 1).padStart(2, "0") + " " + item.title, item.url, "about__page-link"));
-      sitePages.append(li);
-    });
-    siteNav.append(sitePages);
-    about.append(siteNav);
-
-    const teamData = komitmenPageData.team;
-    const team = makePledgeSection("tim", "pledge__section pledge__section--paper team", teamData);
-    const teamGrid = makePledgeNode("div", "team__grid");
-    teamData.members.forEach((member) => {
-      const card = makePledgeNode("article", "team__member");
-      const avatar = makePledgeNode("div", "team__avatar");
-      const initials = member.name.replace(/[^\p{L} ]/gu, " ").trim().split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase() || "N";
-      avatar.append(makePledgeNode("span", "team__initials", initials));
-      if (member.photo) {
-        const photo = makePledgeNode("img", "team__photo", "");
-        photo.src = member.photo;
-        photo.alt = "Foto " + member.name;
-        photo.addEventListener("error", () => photo.remove());
-        avatar.append(photo);
-      }
-      card.append(avatar, makePledgeNode("h3", "team__name", member.name), makePledgeNode("p", "team__role", member.role));
-      const pageTag = makePledgeNode("span", "sila-tag team__page-tag", teamData.pageLabel + " " + member.page);
-      card.append(pageTag);
-      teamGrid.append(card);
-    });
-    team.append(teamGrid, makePledgeNode("p", "team__caption", teamData.caption));
-
-    const sourceData = komitmenPageData.sources;
-    const sources = makePledgeSection("sumber", "pledge__section pledge__section--white sources", sourceData, false);
-    const sourceColumns = makePledgeNode("div", "sources__columns");
-    const sourceColumn = makePledgeNode("section", "sources__column");
-    const sourceHeading = makePledgeNode("h3", "sources__column-title", sourceData.sourcesTitle);
-    const sourceList = makePledgeNode("ul", "sources__list");
-    sourceData.links.forEach((item) => {
-      const li = makePledgeNode("li", "sources__item");
-      li.append(makePledgeLink(item.label, item.url, "sources__link", true));
-      sourceList.append(li);
-    });
-    sourceColumn.append(sourceHeading, sourceList);
-    const creditColumn = makePledgeNode("section", "sources__column");
-    creditColumn.append(makePledgeNode("h3", "sources__column-title", sourceData.creditsTitle));
-    const creditList = makePledgeNode("ul", "sources__credits");
-    sourceData.credits.forEach((item) => creditList.append(makePledgeNode("li", "", item)));
-    creditColumn.append(creditList);
-    sourceColumns.append(sourceColumn, creditColumn);
-    sources.append(sourceColumns);
 
     const closingData = komitmenPageData.closing;
     const closing = makePledgeNode("section", "komitmen-closing");
@@ -1119,12 +1050,12 @@
     [".factcard, .quiz__panel, .cekfakta-page__closing-inner > *", 100, 0],
     [".cekfakta__card", 100, 100],
     [".cekfakta__closing-text, .cekfakta__button", 80, 0],
-    [".komitmen-page .home-hero__content > *, .komitmen-page .pledge__hero .home-hero__scroll, .komitmen-page .pledge__hero-photo-note", 100, 0],
+    [".komitmen-page .home-hero__content > *, .komitmen-page .pledge__hero .home-hero__scroll", 100, 0],
     [".komitmen-page .pledge__section-header > *", 80, 0],
     [".komitmen-page .pledge__form > *, .komitmen-page .pledge__preview", 100, 0],
     [".komitmen-page .share__step, .komitmen-page .share__note, .komitmen-page .share__accounts", 100, 0],
-    [".komitmen-page .discuss__panel, .komitmen-page .about__item, .komitmen-page .team__member, .komitmen-page .sources__column", 100, 0],
-    [".komitmen-page .about__issue-note, .komitmen-page .about__pages, .komitmen-page .team__caption", 100, 0],
+    [".komitmen-page .about__item", 100, 0],
+    [".komitmen-page .about__issue-note", 100, 0],
     [".komitmen-page .komitmen-closing__inner > *", 100, 0],
     [".komitmen-page #site-footer", 100, 0],
     [".komitmen__eyebrow, .komitmen__title, .komitmen__intro, .komitmen__fieldset, .komitmen__name-field, .komitmen__button", 80, 0],
