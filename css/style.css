@@ -827,6 +827,7 @@ body.et-page :focus-visible { outline: 2px solid var(--merah); outline-offset: 4
   .pancasila__label, .pancasila__row--3 .pancasila__label { grid-area: 1 / 2 / 2 / 3; justify-self: end; align-self: center; text-align: right; }
   .pancasila__row--3 .pancasila__label { grid-area: 1 / 3 / 2 / 4; white-space: nowrap; }
   .pancasila__name, .pancasila__row--3 .pancasila__name { grid-area: 2 / 1 / 3 / -1; align-self: end; margin: 24px 0 0; font-size: 1.35rem; }
+  .pancasila__row--1 .pancasila__name { text-align: left; }
   .pancasila__row--4 .pancasila__name { font-size: 1.15rem; }
   .pancasila__action, .pancasila__row--3 .pancasila__action { grid-area: 3 / 1 / 4 / -1; margin: 16px 0 0; padding: 14px 0 0; border-top: 1px solid rgb(27 26 23 / 15%); border-left: 0; font-size: .94rem; }
 }/* Budaya hero shares the homepage layout and motion with its own photo set. */
