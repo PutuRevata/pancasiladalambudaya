@@ -453,3 +453,55 @@ window.contentKomitmenPage = {
     href: "index.html"
   }
 };
+
+/* Naskah khusus halaman Etika; terpisah dari preview Beranda. */
+window.contentEtikaPage = {
+  hero: {
+    label: "PIKIR DULU, BARU POSTING",
+    title: "Bijak Bermedia",
+    copy: "Dunia maya itu ruang bersama. Yuk, belajar tiga kebiasaan sederhana supaya kita bijak saat membaca, membagikan, dan berkomentar.",
+    button: "Mulai Belajar",
+    href: "#kebiasaan",
+    scrollLabel: "Gulir ke kebiasaan bermedia",
+  },
+  habits: {
+    label: "Kebiasaan kecil",
+    title: "Tiga Kebiasaan, Dampaknya Besar",
+    intro: "Tidak rumit. Mulai dari satu unggahan atau satu pesan hari ini.",
+    items: [
+      {
+        number: "01", title: "Saring sebelum share", sila: "Sila 4",
+        why: "Kabar bohong gampang menyebar karena kita buru-buru. Jeda sebentar bisa menghentikannya.",
+        actions: ["Lihat siapa penulisnya dan kapan ditulis.", "Cari kabar yang sama di media tepercaya.", "Masih ragu? Jangan share dulu."],
+      },
+      {
+        number: "02", title: "Hormati orang di balik layar", sila: "Sila 2",
+        why: "Di balik setiap foto, chat, dan komentar ada orang sungguhan.",
+        actions: ["Minta izin dulu sebelum membagikan foto atau tangkapan layar orang lain.", "Samarkan nama, wajah, nomor, atau alamat kalau perlu.", "Tulis komentar seolah kamu bicara langsung di depan orangnya."],
+      },
+      {
+        number: "03", title: "Hargai karya", sila: "Sila 5",
+        why: "Setiap foto, tulisan, atau video dibuat dengan usaha seseorang.",
+        actions: ["Cantumkan sumber dan nama pembuatnya.", "Pakai karya berlisensi bebas, atau minta izin dulu.", "Kasih keterangan kalau gambarnya buatan AI."],
+      }
+    ]
+  },
+  actions: {
+    label: "Pancasila di layar",
+    title: "Lima Sila, Lima Aksi di Dunia Maya",
+    intro: "Pancasila bukan cuma hafalan. Ini cara menerapkannya setiap kali kita pegang ponsel.",
+    items: [
+      { number: "01", name: "Ketuhanan Yang Maha Esa", bold: "Hormati keyakinan orang lain.", rest: " Jangan mengejek agama atau upacara orang lain di komentar." },
+      { number: "02", name: "Kemanusiaan yang Adil dan Beradab", bold: "Jaga martabat sesama.", rest: " Jangan menyebar rahasia atau data pribadi orang." },
+      { number: "03", name: "Persatuan Indonesia", bold: "Rawat kebersamaan.", rest: " Bagikan yang mempersatukan, jangan yang memecah belah." },
+      { number: "04", name: "Kerakyatan yang Dipimpin oleh Hikmat Kebijaksanaan dalam Permusyawaratan/Perwakilan", bold: "Berpikir jernih dan berdiskusi sehat.", rest: " Dengarkan dulu pendapat yang berbeda sebelum menanggapi." },
+      { number: "05", name: "Keadilan Sosial bagi Seluruh Rakyat Indonesia", bold: "Bersikap adil.", rest: " Beri kredit untuk pembuat karya, dan bagikan informasi yang berguna." }
+    ]
+  },
+  closing: {
+    title: "Sudah Paham? Saatnya Diuji.",
+    copy: "Coba terapkan lewat kartu hoaks dan kuis singkat.",
+    button: "Lanjut ke Cek Fakta",
+    href: "cekfakta.html"
+  }
+};

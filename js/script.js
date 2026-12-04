@@ -317,6 +317,74 @@
     return svg;
   };
 
+  // Populate the shared commitment preview on Beranda.
+  const komitmenPreview = window.contentKomitmen;
+  if (komitmenPreview) {
+    document.querySelectorAll("[data-komitmen-text]").forEach((element) => {
+      const value = komitmenPreview[element.dataset.komitmenText];
+      if (typeof value === "string") element.textContent = value;
+    });
+
+    const optionsRoot = document.querySelector("[data-komitmen-options]");
+    const pledgeText = document.querySelector("[data-komitmen-pledge]");
+    const nameInput = document.querySelector("[data-komitmen-name]");
+    const cardName = document.querySelector("[data-komitmen-card-name]");
+    const nameAnnouncement = document.querySelector("[data-komitmen-name-announcement]");
+    const previewLink = document.querySelector("[data-komitmen-link]");
+
+    if (optionsRoot && pledgeText) {
+      optionsRoot.replaceChildren(makeNode("legend", "komitmen__legend", komitmenPreview.legend));
+      komitmenPreview.commitments.forEach((text, index) => {
+        const option = createRadioOption({
+          name: "komitmen-preview-choice",
+          value: index,
+          text,
+          checked: index === 0,
+          labelClass: "komitmen__option",
+          indicatorClass: "komitmen__indicator",
+          textClass: "komitmen__option-text"
+        });
+        option.input.addEventListener("change", () => {
+          if (!option.input.checked) return;
+          optionsRoot.querySelectorAll(".komitmen__option").forEach((label) => label.classList.remove("is-selected"));
+          option.label.classList.add("is-selected");
+          pledgeText.classList.add("is-changing");
+          window.setTimeout(() => {
+            pledgeText.textContent = text;
+            pledgeText.classList.remove("is-changing");
+          }, 100);
+        });
+        optionsRoot.append(option.label);
+      });
+      pledgeText.textContent = komitmenPreview.commitments[0] || "";
+    }
+
+    if (nameInput && cardName) {
+      nameInput.placeholder = komitmenPreview.namePlaceholder;
+      nameInput.maxLength = 24;
+      cardName.textContent = komitmenPreview.defaultName;
+      nameInput.addEventListener("input", () => {
+        cardName.textContent = nameInput.value.trim() || komitmenPreview.defaultName;
+      });
+      nameInput.addEventListener("blur", () => {
+        if (nameAnnouncement) {
+          const name = nameInput.value.trim();
+          nameAnnouncement.textContent = name ? komitmenPreview.nameAnnouncementPrefix + name : "";
+        }
+      });
+    }
+
+    const nameLabel = document.querySelector("[data-komitmen-name-label]");
+    if (nameLabel && nameInput) {
+      nameLabel.textContent = komitmenPreview.nameLabel;
+      nameLabel.htmlFor = nameInput.id || "komitmen-preview-name";
+      nameInput.id = nameLabel.htmlFor;
+    }
+    const privacy = document.querySelector("[data-komitmen-text='privacy']");
+    if (privacy) privacy.textContent = komitmenPreview.privacy;
+    if (previewLink) previewLink.href = komitmenPreview.href;
+  }
+
   const cekfaktaContent = window.contentCekfakta;
   if (cekfaktaContent) {
     document.querySelectorAll("[data-cekfakta-text]").forEach((el) => {
@@ -592,429 +660,429 @@
       start();
     }
   }
-  const komitmenPageData = window.contentKomitmenPage;
+  const komitmenPage = window.contentKomitmenPage;
   const komitmenPageRoot = document.querySelector("[data-komitmen-page]");
-  if (komitmenPageData && komitmenPageRoot) {
-    const makePledgeNode = (tag, className, text) => {
-      const node = document.createElement(tag);
-      if (className) node.className = className;
-      if (typeof text === "string") node.textContent = text;
-      return node;
+  if (komitmenPage && komitmenPageRoot) {
+    const node = (tag, className, text) => {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (typeof text === "string") element.textContent = text;
+      return element;
     };
-    const makePledgeLink = (label, href, className, external = false) => {
-      const link = makePledgeNode("a", className, label);
-      link.href = href;
-      if (external) { link.target = "_blank"; link.rel = "noopener noreferrer"; }
-      return link;
+    const link = (label, href, className) => {
+      const element = node("a", className, label);
+      element.href = href;
+      if (/^https?:/i.test(href)) {
+        element.target = "_blank";
+        element.rel = "noopener noreferrer";
+      }
+      return element;
     };
-    const makePledgeHeader = (section, data, showLabel = true) => {
-      const header = makePledgeNode("header", "pledge__section-header");
-      if (showLabel && data.label) header.append(makePledgeNode("p", "pledge__eyebrow", data.label));
-      const title = makePledgeNode("h2", "pledge__section-title", data.title);
-      title.id = section.id + "-title";
-      section.setAttribute("aria-labelledby", title.id);
+    const sectionHeader = (data, id) => {
+      const header = node("header", "pledge__section-header");
+      header.append(node("p", "pledge__eyebrow", data.label));
+      const title = node("h2", "pledge__section-title", data.title);
+      title.id = id;
       header.append(title);
-      if (data.intro) header.append(makePledgeNode("p", "pledge__section-intro", data.intro));
+      if (data.intro) header.append(node("p", "pledge__section-intro", data.intro));
       return header;
     };
-    const makePledgeArrow = (className) => {
+    const makeArrow = () => {
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "komitmen-closing__arrow");
       svg.setAttribute("viewBox", "0 0 20 20");
       svg.setAttribute("aria-hidden", "true");
       svg.setAttribute("focusable", "false");
-      svg.classList.add(className);
-      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      path.setAttribute("d", "M3 10h12m-5-5 5 5-5 5");
-      path.setAttribute("fill", "none");
-      path.setAttribute("stroke", "currentColor");
-      path.setAttribute("stroke-width", "1.8");
-      path.setAttribute("stroke-linecap", "round");
-      path.setAttribute("stroke-linejoin", "round");
-      svg.append(path);
+      svg.innerHTML = '<path d="M3.5 10h12m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"/>';
       return svg;
     };
-    const makePledgeSection = (id, classes, data, label = true) => {
-      const section = makePledgeNode("section", classes);
-      section.id = id;
-      section.append(makePledgeHeader(section, data, label));
-      komitmenPageRoot.append(section);
-      return section;
-    };
-
-    const heroData = komitmenPageData.hero;
-    const hero = makePledgeNode("section", "home-hero pledge__hero");
-    hero.id = "pledge-hero";
-    hero.setAttribute("aria-labelledby", "pledge-hero-title");
-    const slides = makePledgeNode("div", "home-hero__slides");
+    const hero = node("section", "home-hero pledge__hero");
+    hero.setAttribute("aria-labelledby", "komitmen-hero-title");
+    const slides = node("div", "home-hero__slides");
     slides.setAttribute("aria-hidden", "true");
-    ["one", "two", "three"].forEach((name) => slides.append(makePledgeNode("div", "home-hero__slide home-hero__slide--" + name)));
-    const shade = makePledgeNode("div", "home-hero__shade");
+    ["one", "two", "three"].forEach((name) => slides.append(node("div", `home-hero__slide home-hero__slide--${name}`)));
+    const shade = node("div", "home-hero__shade");
     shade.setAttribute("aria-hidden", "true");
-    const heroContent = makePledgeNode("div", "home-hero__content");
-    heroContent.append(makePledgeNode("p", "home-hero__eyebrow", heroData.label));
-    const heroTitle = makePledgeNode("h1", "", heroData.title);
-    heroTitle.id = "pledge-hero-title";
-    heroContent.append(heroTitle, makePledgeNode("p", "home-hero__subtitle", heroData.copy));
-    heroContent.append(makePledgeLink(heroData.button, heroData.href, "home-hero__link"));
-    const heroScroll = makePledgeLink("", heroData.href, "home-hero__scroll");
-    heroScroll.setAttribute("aria-label", heroData.scrollLabel);
-    const downArrow = makePledgeNode("img", "", "");
-    downArrow.src = "assets/down-arrow.svg";
-    downArrow.width = 26;
-    downArrow.height = 26;
-    downArrow.alt = "";
-    heroScroll.append(downArrow);
-    hero.append(slides, shade, heroContent, heroScroll);
+    const heroContent = node("div", "home-hero__content");
+    const heroTitle = node("h1", "", komitmenPage.hero.title);
+    heroTitle.id = "komitmen-hero-title";
+    heroContent.append(node("p", "home-hero__eyebrow", komitmenPage.hero.label), heroTitle,
+      node("p", "home-hero__subtitle", komitmenPage.hero.copy), link(komitmenPage.hero.button, komitmenPage.hero.href, "home-hero__link"));
+    const scrollLink = link("", komitmenPage.hero.href, "home-hero__scroll");
+    scrollLink.setAttribute("aria-label", komitmenPage.hero.scrollLabel);
+    const scrollIcon = document.createElement("img");
+    scrollIcon.src = "assets/down-arrow.svg";
+    scrollIcon.width = 26;
+    scrollIcon.height = 26;
+    scrollIcon.alt = "";
+    scrollLink.append(scrollIcon);
+    hero.append(slides, shade, heroContent, scrollLink);
     komitmenPageRoot.append(hero);
 
-    const pledgeData = komitmenPageData.pledge;
-    const pledgeSection = makePledgeSection("kartu", "pledge__section pledge__section--paper pledge", pledgeData);
-    const pledgeLayout = makePledgeNode("div", "pledge__layout");
-    const pledgeForm = makePledgeNode("form", "pledge__form");
-    pledgeForm.noValidate = true;
-    const fieldset = makePledgeNode("fieldset", "pledge__fieldset");
-    const legend = makePledgeNode("legend", "komitmen__legend", pledgeData.legend);
-    const optionItems = [];
-    pledgeData.commitments.forEach((text, index) => {
-      const option = createRadioOption({
-        name: "komitmen-page-choice",
-        value: index,
-        text,
-        checked: index === 0,
-        labelClass: "komitmen__option pledge__option",
-        indicatorClass: "komitmen__indicator",
-        textClass: "komitmen__option-text"
+    const pledgeSection = node("section", "pledge__section pledge__section--white");
+    pledgeSection.id = "kartu";
+    pledgeSection.setAttribute("aria-labelledby", "pledge-title");
+    pledgeSection.append(sectionHeader(komitmenPage.pledge, "pledge-title"));
+    const layout = node("div", "pledge__layout");
+    const form = node("div", "pledge__form");
+    const fieldset = node("fieldset", "pledge__fieldset");
+    const legend = node("legend", "komitmen__legend", komitmenPage.pledge.legend);
+    fieldset.append(legend);
+    const previewCopy = node("p", "pledge__card-copy", komitmenPage.pledge.commitments[0]);
+    const cardName = node("p", "pledge__card-name", komitmenPage.pledge.defaultName);
+    komitmenPage.pledge.commitments.forEach((commitment, index) => {
+      const label = node("label", "komitmen__option pledge__option");
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "komitmen-pilihan";
+      radio.value = String(index);
+      radio.checked = index === 0;
+      const indicator = node("span", "komitmen__indicator");
+      indicator.setAttribute("aria-hidden", "true");
+      label.append(radio, indicator, node("span", "komitmen__option-text", commitment));
+      fieldset.append(label);
+      radio.addEventListener("change", () => {
+        if (!radio.checked) return;
+        previewCopy.classList.add("is-changing");
+        window.setTimeout(() => {
+          previewCopy.textContent = commitment;
+          previewCopy.classList.remove("is-changing");
+        }, 200);
+        status.textContent = komitmenPage.pledge.changedAnnouncement;
       });
-      optionItems.push({ ...option, text });
-      fieldset.append(option.label);
     });
-    fieldset.prepend(legend);
-    const nameField = makePledgeNode("div", "pledge__name-field");
-    const nameLabel = makePledgeNode("label", "komitmen__label pledge__name-label", pledgeData.nameLabel);
-    const nameInput = makePledgeNode("input", "komitmen__input pledge__name-input");
+    form.append(fieldset);
+    const nameField = node("div", "pledge__name-field");
+    const nameLabel = node("label", "komitmen__label pledge__name-label", komitmenPage.pledge.nameLabel);
+    nameLabel.htmlFor = "pledge-name";
+    const nameInput = document.createElement("input");
+    nameInput.className = "komitmen__input pledge__name-input";
+    nameInput.id = "pledge-name";
     nameInput.type = "text";
-    nameInput.placeholder = pledgeData.namePlaceholder;
-    nameInput.maxLength = pledgeData.nameMaxLength;
+    nameInput.placeholder = komitmenPage.pledge.namePlaceholder;
+    nameInput.maxLength = komitmenPage.pledge.nameMaxLength;
     nameInput.autocomplete = "off";
-    nameInput.id = "komitmen-page-name";
-    nameLabel.htmlFor = nameInput.id;
+    nameInput.name = "nama";
+    nameInput.addEventListener("input", () => { cardName.textContent = nameInput.value.trim() || komitmenPage.pledge.defaultName; });
+    nameInput.addEventListener("blur", () => { status.textContent = komitmenPage.pledge.nameAnnouncement; });
     nameField.append(nameLabel, nameInput);
-    const controls = makePledgeNode("div", "pledge__controls");
-    const downloadButton = makePledgeNode("button", "pledge__button pledge__button--primary", pledgeData.downloadButton);
-    downloadButton.type = "button";
-    const shareButton = makePledgeNode("button", "pledge__button pledge__button--secondary", pledgeData.shareButton);
-    shareButton.type = "button";
-    const copyButton = makePledgeNode("button", "pledge__button pledge__button--secondary", pledgeData.copyButton);
-    copyButton.type = "button";
-    controls.append(downloadButton, shareButton, copyButton);
-    const shareFallback = makePledgeNode("p", "pledge__share-fallback", pledgeData.shareUnavailable);
-    shareFallback.hidden = true;
-    const actionStatus = makePledgeNode("p", "pledge__status", "");
-    actionStatus.setAttribute("role", "status");
-    actionStatus.setAttribute("aria-live", "polite");
-    const announcement = makePledgeNode("p", "visually-hidden", "");
-    announcement.setAttribute("aria-live", "polite");
-    announcement.setAttribute("data-pledge-announcement", "");
-    pledgeForm.append(fieldset, nameField, controls, shareFallback, actionStatus, announcement);
+    const status = node("p", "pledge__status");
+    status.setAttribute("aria-live", "polite");
+    const controls = node("div", "pledge__controls");
+    const download = node("button", "pledge__button pledge__button--primary", komitmenPage.pledge.downloadButton);
+    download.type = "button";
+    const share = node("button", "pledge__button pledge__button--secondary", komitmenPage.pledge.shareButton);
+    share.type = "button";
+    const copy = node("button", "pledge__button pledge__button--secondary", komitmenPage.pledge.copyButton);
+    copy.type = "button";
+    const shareFallback = node("p", "pledge__share-fallback", komitmenPage.pledge.shareUnavailable);
+    const sharingAvailable = typeof navigator.canShare === "function" && typeof navigator.share === "function" && typeof File === "function";
+    share.hidden = !sharingAvailable;
+    shareFallback.hidden = sharingAvailable;
+    controls.append(download, share, copy);
+    form.append(nameField, controls, shareFallback, status);
 
-    const previewFigure = makePledgeNode("figure", "pledge__preview");
-    const previewCard = makePledgeNode("div", "pledge__card komitmen__card");
-    previewCard.setAttribute("aria-label", pledgeData.previewLabel);
-    const logo = makePledgeNode("img", "pledge__logo komitmen__logo", "");
+    const preview = node("figure", "pledge__preview");
+    const card = node("div", "komitmen__card pledge__card");
+    const logo = document.createElement("img");
+    logo.className = "komitmen__logo pledge__logo";
     logo.src = "assets/logo-mark.png";
-    logo.alt = pledgeData.logoAlt;
     logo.width = 72;
-    logo.height = 44;
-    const cardCenter = makePledgeNode("div", "pledge__card-center komitmen__card-center");
-    cardCenter.append(makePledgeNode("h3", "pledge__card-title komitmen__pledge-title", pledgeData.cardTitle));
-    cardCenter.append(makePledgeNode("span", "pledge__card-rule komitmen__rule", ""));
-    const previewPledge = makePledgeNode("p", "pledge__card-copy komitmen__pledge", pledgeData.commitments[0]);
-    const cardFooter = makePledgeNode("div", "pledge__card-footer komitmen__card-footer");
-    const previewName = makePledgeNode("p", "pledge__card-name komitmen__name", pledgeData.defaultName);
-    const hashtag = makePledgeNode("p", "pledge__hashtag komitmen__hashtag", pledgeData.hashtag);
-    cardFooter.append(previewName, hashtag);
-    previewCard.append(logo, cardCenter, previewPledge, cardFooter);
-    const figureCaption = makePledgeNode("figcaption", "pledge__caption komitmen__caption", pledgeData.previewLabel);
-    previewFigure.append(previewCard, figureCaption);
-    pledgeLayout.append(pledgeForm, previewFigure);
-    pledgeSection.append(pledgeLayout);
+    logo.height = 50;
+    logo.alt = komitmenPage.pledge.logoAlt;
+    const center = node("div", "komitmen__card-center");
+    center.append(node("p", "komitmen__pledge-title pledge__card-title", komitmenPage.pledge.cardTitle), node("span", "komitmen__rule pledge__card-rule"), previewCopy);
+    const footer = node("div", "komitmen__card-footer");
+    footer.append(cardName, node("p", "komitmen__hashtag", komitmenPage.pledge.hashtag));
+    card.append(logo, center, footer);
+    preview.append(card, node("figcaption", "pledge__caption", komitmenPage.pledge.previewLabel));
+    layout.append(form, preview);
+    pledgeSection.append(layout);
+    komitmenPageRoot.append(pledgeSection);
 
-    const selectedText = () => optionItems.find((item) => item.input.checked)?.text || pledgeData.commitments[0];
-    const updateName = () => { previewName.textContent = nameInput.value.trim() || pledgeData.defaultName; };
-    const captionText = () => pledgeData.captionTemplate.replace("{komitmen}", selectedText());
-    let previewTimer = 0;
-    optionItems.forEach((item) => item.input.addEventListener("change", () => {
-      optionItems.forEach((choice) => choice.label.classList.toggle("is-selected", choice.input.checked));
-      window.clearTimeout(previewTimer);
-      previewPledge.classList.add("is-changing");
-      previewTimer = window.setTimeout(() => {
-        previewPledge.textContent = selectedText();
-        previewPledge.classList.remove("is-changing");
-      }, 200);
-      announcement.textContent = pledgeData.changedAnnouncement;
-    }));
-    nameInput.addEventListener("input", updateName);
-    nameInput.addEventListener("blur", () => {
-      updateName();
-      announcement.textContent = pledgeData.nameAnnouncement;
-    });
-    pledgeForm.addEventListener("submit", (event) => event.preventDefault());
-
-    const canShareFiles = (() => {
-      try {
-        if (!("share" in navigator) || typeof navigator.canShare !== "function" || typeof File === "undefined") return false;
-        const testFile = new File([new Blob([""])], "kartu-komitmen.png", { type: "image/png" });
-        return navigator.canShare({ files: [testFile] });
-      } catch (_) { return false; }
-    })();
-    shareButton.hidden = !canShareFiles;
-    shareFallback.hidden = canShareFiles;
-
-    const wrapCanvasText = (context, text, maxWidth) => {
-      const output = [];
-      let line = "";
-      text.split(/\s+/).forEach((word) => {
-        const candidate = line ? line + " " + word : word;
-        if (!line || context.measureText(candidate).width <= maxWidth) {
-          line = candidate;
-        } else {
-          output.push(line);
-          line = word;
-        }
-      });
-      if (line) output.push(line);
-      return output;
+    const selectedCommitment = () => {
+      const selected = fieldset.querySelector("input:checked");
+      return komitmenPage.pledge.commitments[Number(selected?.value) || 0];
     };
-    const loadPledgeLogo = () => new Promise((resolve, reject) => {
+    const caption = () => komitmenPage.pledge.captionTemplate.replace("{komitmen}", selectedCommitment());
+    const loadImage = (src) => new Promise((resolve, reject) => {
       const image = new Image();
       image.onload = () => resolve(image);
-      image.onerror = () => reject(new Error("Logo gagal dimuat"));
-      image.src = "assets/logo-mark.png";
-      if (image.complete && image.naturalWidth) resolve(image);
+      image.onerror = reject;
+      image.src = src;
     });
-    const createPledgeBlob = async () => {
-      if (document.fonts?.ready) await document.fonts.ready;
-      const image = await loadPledgeLogo();
+    const wrapCanvasText = (ctx, text, maxWidth, lineHeight, maxLines) => {
+      const words = text.split(/\s+/);
+      const lines = [];
+      let line = "";
+      words.forEach((word) => {
+        const candidate = line ? `${line} ${word}` : word;
+        if (line && ctx.measureText(candidate).width > maxWidth) {
+          lines.push(line);
+          line = word;
+        } else line = candidate;
+      });
+      if (line) lines.push(line);
+      const shown = lines.slice(0, maxLines);
+      if (lines.length > maxLines) {
+        let last = shown[maxLines - 1];
+        while (last.length && ctx.measureText(`${last}…`).width > maxWidth) last = last.slice(0, -1);
+        shown[maxLines - 1] = `${last.trimEnd()}…`;
+      }
+      return { lines: shown, lineHeight };
+    };
+    const drawCenteredText = (ctx, text, font, color, centerY, maxWidth, lineHeight, maxLines, alpha = 1) => {
+      ctx.save();
+      ctx.font = font;
+      ctx.fillStyle = color;
+      ctx.globalAlpha = alpha;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const result = wrapCanvasText(ctx, text, maxWidth, lineHeight, maxLines);
+      const startY = centerY - ((result.lines.length - 1) * lineHeight) / 2;
+      result.lines.forEach((line, index) => ctx.fillText(line, 540, startY + index * lineHeight));
+      ctx.restore();
+    };
+    const buildPledgeFile = async () => {
+      await document.fonts.ready;
+      const image = await loadImage("assets/logo-mark.png");
       const canvas = document.createElement("canvas");
       canvas.width = 1080;
       canvas.height = 1920;
-      const context = canvas.getContext("2d");
-      if (!context) throw new Error("Canvas tidak tersedia");
-      context.fillStyle = "#1B1A17";
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      context.strokeStyle = "#C9A24B";
-      context.lineWidth = 3;
-      context.strokeRect(48, 48, canvas.width - 96, canvas.height - 96);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Canvas tidak tersedia");
+      ctx.fillStyle = "#1B1A17";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "#C9A24B";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(48, 48, 984, 1824);
       const logoWidth = 260;
-      const logoHeight = logoWidth * image.naturalHeight / image.naturalWidth;
-      context.drawImage(image, (canvas.width - logoWidth) / 2, 180, logoWidth, logoHeight);
-
-      context.textAlign = "center";
-      context.textBaseline = "top";
-      context.fillStyle = "#F3ECDD";
-      context.font = '600 84px "Fraunces", Georgia, serif';
-      const titleLines = wrapCanvasText(context, pledgeData.cardTitle, 850);
-      let y = 560;
-      titleLines.forEach((line) => { context.fillText(line, canvas.width / 2, y); y += 104; });
-      y += 44;
-      context.fillStyle = "#E0AA1E";
-      context.fillRect((canvas.width - 120) / 2, y, 120, 3);
-      y += 74;
-      context.fillStyle = "rgba(243,236,221,0.9)";
-      context.font = '400 44px "DM Sans", Arial, sans-serif';
-      const pledgeLines = wrapCanvasText(context, selectedText(), 850);
-      pledgeLines.forEach((line) => { context.fillText(line, canvas.width / 2, y); y += 62; });
-
-      context.textBaseline = "alphabetic";
-      context.fillStyle = "#E0AA1E";
-      context.font = 'italic 64px "Fraunces", Georgia, serif';
-      const maxNameWidth = 850;
-      let cardName = nameInput.value.trim() || pledgeData.defaultName;
-      while (context.measureText(cardName).width > maxNameWidth && cardName.length > 1) cardName = cardName.slice(0, -2) + "…";
-      context.fillText(cardName, canvas.width / 2, 1635);
-      context.fillStyle = "rgba(243,236,221,0.7)";
-      context.font = '400 32px "DM Sans", Arial, sans-serif';
-      const tag = pledgeData.hashtag;
-      const tracking = 4;
-      const tagWidth = context.measureText(tag).width + (Array.from(tag).length - 1) * tracking;
-      let x = (canvas.width - tagWidth) / 2;
-      Array.from(tag).forEach((character) => {
-        context.fillText(character, x + context.measureText(character).width / 2, 1770);
-        x += context.measureText(character).width + tracking;
-      });
-      return new Promise((resolve, reject) => {
-        try {
-          canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Canvas tidak dapat diekspor")), "image/png");
-        } catch (error) { reject(error); }
-      });
+      const logoHeight = logoWidth * (image.height / image.width);
+      ctx.drawImage(image, (1080 - logoWidth) / 2, 142, logoWidth, logoHeight);
+      drawCenteredText(ctx, komitmenPage.pledge.cardTitle, '500 84px "Fraunces"', "#F3ECDD", 650, 850, 100, 3);
+      ctx.fillStyle = "#E0AA1E";
+      ctx.fillRect(480, 845, 120, 3);
+      drawCenteredText(ctx, selectedCommitment(), '400 44px "DM Sans"', "#F3ECDD", 1110, 800, 66, 7, .9);
+      const name = nameInput.value.trim() || komitmenPage.pledge.defaultName;
+      ctx.save();
+      ctx.font = 'italic 64px "Fraunces"';
+      let displayName = name;
+      while (displayName.length > 1 && ctx.measureText(displayName).width > 840) displayName = `${displayName.slice(0, -2)}…`;
+      ctx.fillStyle = "#E0AA1E";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(displayName, 540, 1620);
+      ctx.restore();
+      ctx.save();
+      ctx.font = '400 32px "DM Sans"';
+      ctx.fillStyle = "#F3ECDD";
+      ctx.globalAlpha = .7;
+      ctx.textAlign = "center";
+      ctx.letterSpacing = "3px";
+      ctx.fillText(komitmenPage.pledge.hashtag, 540, 1770);
+      ctx.restore();
+      return new Promise((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(new File([blob], "kartu-komitmen.png", { type: "image/png" })) : reject(new Error("Gagal membuat gambar")), "image/png"));
     };
-    const savePledgeBlob = (blob) => {
-      const url = URL.createObjectURL(blob);
-      const download = makePledgeNode("a", "visually-hidden");
-      download.href = url;
-      download.download = "kartu-komitmen.png";
-      document.body.append(download);
-      download.click();
-      download.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    };
-    downloadButton.addEventListener("click", async () => {
-      actionStatus.textContent = "";
+    download.addEventListener("click", async () => {
       try {
-        const blob = await createPledgeBlob();
-        savePledgeBlob(blob);
-        actionStatus.textContent = pledgeData.downloadSuccess;
-      } catch (_) { actionStatus.textContent = pledgeData.downloadFailure; }
-    });
-    shareButton.addEventListener("click", async () => {
-      actionStatus.textContent = "";
-      try {
-        if (!canShareFiles) throw new Error("Berbagi tidak tersedia");
-        const blob = await createPledgeBlob();
-        const file = new File([blob], "kartu-komitmen.png", { type: "image/png" });
-        if (!navigator.canShare({ files: [file] })) throw new Error("Jenis berkas tidak didukung");
-        await navigator.share({ files: [file], text: captionText() });
-        actionStatus.textContent = pledgeData.shareSuccess;
+        const file = await buildPledgeFile();
+        const url = URL.createObjectURL(file);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = "kartu-komitmen.png";
+        anchor.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        status.textContent = komitmenPage.pledge.downloadSuccess;
       } catch (error) {
-        if (error.name !== "AbortError") actionStatus.textContent = pledgeData.shareFailure;
+        status.textContent = error?.name === "SecurityError" ? komitmenPage.pledge.downloadFailure : komitmenPage.pledge.downloadFailure;
       }
     });
-    const copyWithFallback = async (text) => {
-      if (navigator.clipboard?.writeText) {
-        try { await navigator.clipboard.writeText(text); return true; } catch (_) { /* Coba salin manual di bawah. */ }
+    share.addEventListener("click", async () => {
+      try {
+        const file = await buildPledgeFile();
+        await navigator.share({ files: [file], text: caption() });
+        status.textContent = komitmenPage.pledge.shareSuccess;
+      } catch (error) {
+        if (error?.name !== "AbortError") status.textContent = komitmenPage.pledge.shareFailure;
       }
-      const textarea = makePledgeNode("textarea", "");
-      textarea.value = text;
-      textarea.setAttribute("readonly", "");
-      textarea.style.position = "fixed";
-      textarea.style.left = "-9999px";
-      textarea.style.opacity = "0";
-      document.body.append(textarea);
-      textarea.select();
-      let copied = false;
-      try { copied = document.execCommand("copy"); } catch (_) { copied = false; }
-      textarea.remove();
-      return copied;
-    };
-    copyButton.addEventListener("click", async () => {
-      actionStatus.textContent = "";
-      actionStatus.textContent = await copyWithFallback(captionText()) ? pledgeData.copySuccess : pledgeData.copyFailure;
+    });
+    copy.addEventListener("click", async () => {
+      try {
+        if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(caption());
+        else {
+          const textarea = document.createElement("textarea");
+          textarea.value = caption();
+          textarea.setAttribute("readonly", "");
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+          document.body.append(textarea);
+          textarea.select();
+          const copied = document.execCommand("copy");
+          textarea.remove();
+          if (!copied) throw new Error("Clipboard tidak tersedia");
+        }
+        status.textContent = komitmenPage.pledge.copySuccess;
+      } catch {
+        status.textContent = komitmenPage.pledge.copyFailure;
+      }
     });
 
-    const shareData = komitmenPageData.share;
-    const shareSection = makePledgeSection("berbagi", "pledge__section pledge__section--white share", shareData);
-    const shareSteps = makePledgeNode("ol", "share__steps");
-    shareData.steps.forEach((item, index) => {
-      const step = makePledgeNode("li", "share__step");
-      step.append(makePledgeNode("span", "share__number", String(index + 1).padStart(2, "0")));
-      step.append(makePledgeNode("h3", "share__step-title", item.title), makePledgeNode("p", "share__step-copy", item.copy));
+    const shareSection = node("section", "pledge__section pledge__section--white");
+    shareSection.id = "berbagi";
+    shareSection.setAttribute("aria-labelledby", "share-title");
+    shareSection.append(sectionHeader(komitmenPage.share, "share-title"));
+    const shareSteps = node("ol", "share__steps");
+    komitmenPage.share.steps.forEach((item, index) => {
+      const step = node("li", "share__step isu__card");
+      step.append(node("span", "share__number isu__number", `0${index + 1}`), node("h3", "share__step-title", item.title), node("p", "share__step-copy", item.copy));
       shareSteps.append(step);
     });
-    const shareNote = makePledgeNode("p", "share__note", shareData.note);
-    const socialNav = makePledgeNode("nav", "share__accounts");
-    socialNav.setAttribute("aria-label", shareData.accountsLabel);
-    const socialLinks = (window.contentFooter?.social || []).filter((item) => item.url);
-    socialLinks.forEach((item) => socialNav.append(makePledgeLink(item.name, item.url, "share__account-link", true)));
-    socialNav.hidden = socialLinks.length === 0;
-    shareSection.append(shareSteps, shareNote, socialNav);
+    shareSection.append(shareSteps, node("p", "share__note", komitmenPage.share.note));
+    komitmenPageRoot.append(shareSection);
 
-    const aboutData = komitmenPageData.about;
-    const about = makePledgeSection("tentang", "pledge__section pledge__section--white about", aboutData);
-    const aboutGrid = makePledgeNode("div", "about__grid");
-    aboutData.items.forEach((item) => {
-      const entry = makePledgeNode("article", "about__item");
-      entry.append(makePledgeNode("h3", "about__item-title", item.title), makePledgeNode("p", "about__item-copy", item.copy));
-      aboutGrid.append(entry);
+    const aboutSection = node("section", "pledge__section pledge__section--white");
+    aboutSection.id = "tentang";
+    aboutSection.setAttribute("aria-labelledby", "about-title");
+    aboutSection.append(sectionHeader(komitmenPage.about, "about-title"));
+    const aboutGrid = node("div", "about__grid");
+    komitmenPage.about.items.forEach((item, index) => {
+      const article = node("article", "about__item isu__card");
+      article.append(node("span", "share__number isu__number", `0${index + 1}`), node("h3", "about__item-title", item.title), node("p", "about__item-copy", item.copy));
+      aboutGrid.append(article);
     });
-    about.append(aboutGrid, makePledgeNode("p", "about__issue-note", aboutData.issueNote));
+    aboutSection.append(aboutGrid, node("p", "about__issue-note", komitmenPage.about.issueNote));
+    komitmenPageRoot.append(aboutSection);
 
-    const closingData = komitmenPageData.closing;
-    const closing = makePledgeNode("section", "komitmen-closing");
-    closing.id = "penutup-komitmen";
+    const closing = node("section", "komitmen-closing");
     closing.setAttribute("aria-labelledby", "komitmen-closing-title");
-    const closingInner = makePledgeNode("div", "komitmen-closing__inner");
-    closingInner.append(makePledgeNode("span", "komitmen-closing__rule", ""));
-    const closingTitle = makePledgeNode("h2", "komitmen-closing__title", closingData.title);
+    const closingInner = node("div", "komitmen-closing__inner");
+    const closingTitle = node("h2", "komitmen-closing__title", komitmenPage.closing.title);
     closingTitle.id = "komitmen-closing-title";
-    closingInner.append(closingTitle, makePledgeNode("p", "komitmen-closing__copy", closingData.copy));
-    const closingLink = makePledgeLink(closingData.button, closingData.href, "komitmen-closing__button");
-    closingLink.append(makePledgeArrow("komitmen-closing__arrow"));
-    closingInner.append(closingLink);
+    const closingButton = link(komitmenPage.closing.button, komitmenPage.closing.href, "komitmen-closing__button");
+    closingButton.append(makeArrow());
+    closingInner.append(node("span", "komitmen-closing__rule"), closingTitle, node("p", "komitmen-closing__copy", komitmenPage.closing.copy), closingButton);
     closing.append(closingInner);
     komitmenPageRoot.append(closing);
   }
-  const komitmenContent = window.contentKomitmen;
-  if (komitmenContent) {
-    document.querySelectorAll("[data-komitmen-text]").forEach((element) => {
-      const value = komitmenContent[element.dataset.komitmenText];
-      if (typeof value === "string") element.textContent = value;
+
+  const etikaPage = window.contentEtikaPage;
+  const etikaPageRoot = document.querySelector("[data-etika-page]");
+  if (etikaPage && etikaPageRoot) {
+    const makeEtikaNode = (tag, className, text) => {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (typeof text === "string") element.textContent = text;
+      return element;
+    };
+    const makeEtikaLink = (label, href, className) => {
+      const link = makeEtikaNode("a", className, label);
+      link.href = href;
+      if (/^https?:/i.test(href)) {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
+      return link;
+    };
+    const makeSectionHeader = (section, headingId) => {
+      const header = makeEtikaNode("header", "etika-page__section-header");
+      header.append(
+        makeEtikaNode("p", "etika-page__eyebrow", section.label),
+        makeEtikaNode("h2", "etika-page__section-title", section.title)
+      );
+      header.lastElementChild.id = headingId;
+      if (section.intro) header.append(makeEtikaNode("p", "etika-page__section-intro", section.intro));
+      return header;
+    };
+
+    const hero = makeEtikaNode("section", "home-hero etika-page__hero");
+    hero.setAttribute("aria-labelledby", "etika-hero-title");
+    const slides = makeEtikaNode("div", "home-hero__slides");
+    slides.setAttribute("aria-hidden", "true");
+    ["one", "two", "three"].forEach((name) => slides.append(makeEtikaNode("div", `home-hero__slide home-hero__slide--${name}`)));
+    const shade = makeEtikaNode("div", "home-hero__shade");
+    shade.setAttribute("aria-hidden", "true");
+    const heroContent = makeEtikaNode("div", "home-hero__content");
+    const heroTitle = makeEtikaNode("h1", "", etikaPage.hero.title);
+    heroTitle.id = "etika-hero-title";
+    const heroButton = makeEtikaLink(etikaPage.hero.button, etikaPage.hero.href, "home-hero__link");
+    heroContent.append(makeEtikaNode("p", "home-hero__eyebrow", etikaPage.hero.label), heroTitle, makeEtikaNode("p", "home-hero__subtitle", etikaPage.hero.copy), heroButton);
+    const heroScroll = makeEtikaLink("", etikaPage.hero.href, "home-hero__scroll");
+    heroScroll.setAttribute("aria-label", etikaPage.hero.scrollLabel);
+    const scrollIcon = document.createElement("img");
+    scrollIcon.src = "assets/down-arrow.svg";
+    scrollIcon.width = 26;
+    scrollIcon.height = 26;
+    scrollIcon.alt = "";
+    heroScroll.append(scrollIcon);
+    hero.append(slides, shade, heroContent, heroScroll);
+    etikaPageRoot.append(hero);
+
+    const habits = makeEtikaNode("section", "etika-page__section etika-page__habits");
+    habits.id = "kebiasaan";
+    habits.setAttribute("aria-labelledby", "etika-habits-title");
+    const habitsHeader = makeSectionHeader(etikaPage.habits, "etika-habits-title");
+    const habitsGrid = makeEtikaNode("div", "etika-page__habits-grid");
+    etikaPage.habits.items.forEach((item) => {
+      const card = makeEtikaNode("article", "isu__card habit");
+      const cardHeader = makeEtikaNode("div", "habit__header");
+      cardHeader.append(makeEtikaNode("span", "isu__number habit__number", item.number));
+      const sila = makeEtikaNode("span", "isu__sila-tag habit__sila", item.sila);
+      cardHeader.append(sila);
+      card.append(cardHeader, makeEtikaNode("h3", "habit__title", item.title), makeEtikaNode("p", "habit__why", item.why));
+      const list = makeEtikaNode("ol", "habit__actions");
+      item.actions.forEach((action) => list.append(makeEtikaNode("li", "", action)));
+      card.append(list);
+      if (item.noteBefore || item.note) {
+        const footer = makeEtikaNode("div", "habit__note", item.noteBefore || item.note);
+        card.append(footer);
+      }
+      habitsGrid.append(card);
     });
+    habits.append(makeSectionHeader(etikaPage.habits, "etika-habits-title"), habitsGrid);
+    habitsHeader.remove();
+    etikaPageRoot.append(habits);
 
-    const form = document.querySelector("[data-komitmen-form]");
-    const optionsRoot = document.querySelector("[data-komitmen-options]");
-    const nameLabel = document.querySelector("[data-komitmen-name-label]");
-    const nameInput = document.querySelector("[data-komitmen-name]");
-    const pledge = document.querySelector("[data-komitmen-pledge]");
-    const previewName = document.querySelector("[data-komitmen-card-name]");
-    const nameAnnouncement = document.querySelector("[data-komitmen-name-announcement]");
-    const commitLink = document.querySelector("[data-komitmen-link]");
-    const logo = document.querySelector(".komitmen__logo");
-    if (commitLink) commitLink.href = komitmenContent.href;
-    if (logo) logo.alt = komitmenContent.logoAlt;
-    if (nameLabel && nameInput) {
-      nameLabel.textContent = komitmenContent.nameLabel;
-      nameLabel.htmlFor = "komitmen-preview-name";
-      nameInput.id = "komitmen-preview-name";
-      nameInput.placeholder = komitmenContent.namePlaceholder;
-    }
+    const actionSection = makeEtikaNode("section", "etika-page__section etika-page__actions");
+    actionSection.id = "aksi";
+    actionSection.setAttribute("aria-labelledby", "etika-actions-title");
+    const actionsHeader = makeSectionHeader(etikaPage.actions, "etika-actions-title");
+    const actionsList = makeEtikaNode("div", "pancasila__rows");
+    const silaNames = ["PERTAMA", "KEDUA", "KETIGA", "KEEMPAT", "KELIMA"];
+    etikaPage.actions.items.forEach((item, index) => {
+      const row = makeEtikaNode("article", `pancasila__row pancasila__row--${index + 1}`);
+      const number = makeEtikaNode("span", "pancasila__number", item.number);
+      const label = makeEtikaNode("span", "pancasila__label", `SILA ${silaNames[index]}`);
+      if (index === 2) row.append(number, label);
+      else {
+        const cardHeader = makeEtikaNode("div", "pancasila__header");
+        cardHeader.append(number, label);
+        row.append(cardHeader);
+      }
+      row.append(makeEtikaNode("h3", "pancasila__name", item.name));
+      const copy = makeEtikaNode("p", "pancasila__action");
+      copy.append(makeEtikaNode("strong", "", item.bold), document.createTextNode(item.rest));
+      row.append(copy);
+      actionsList.append(row);
+    });
+    actionSection.append(actionsHeader, actionsList);
+    etikaPageRoot.append(actionSection);
 
-    if (form && optionsRoot && pledge && previewName && nameInput) {
-      const selectedOptions = [];
-      komitmenContent.commitments.forEach((text, index) => {
-        const { label, input } = createRadioOption({
-          name: "komitmen-preview-choice",
-          value: index,
-          text,
-          checked: index === 0,
-          labelClass: "komitmen__option",
-          indicatorClass: "komitmen__indicator",
-          textClass: "komitmen__option-text"
-        });
-        optionsRoot.append(label);
-        selectedOptions.push({ input, label, text });
-      });
-
-      const legend = document.createElement("legend");
-      legend.className = "komitmen__legend";
-      legend.textContent = komitmenContent.legend;
-      optionsRoot.prepend(legend);
-      pledge.textContent = selectedOptions[0]?.text || "";
-      previewName.textContent = komitmenContent.defaultName;
-
-      let pledgeTimer = 0;
-      selectedOptions.forEach(({ input, label, text }) => {
-        input.addEventListener("change", () => {
-          selectedOptions.forEach((option) => option.label.classList.toggle("is-selected", option.input.checked));
-          window.clearTimeout(pledgeTimer);
-          pledge.classList.add("is-changing");
-          pledgeTimer = window.setTimeout(() => {
-            pledge.textContent = text;
-            pledge.classList.remove("is-changing");
-          }, 200);
-        });
-      });
-
-      nameInput.addEventListener("input", () => {
-        previewName.textContent = nameInput.value.trim() || komitmenContent.defaultName;
-      });
-      nameInput.addEventListener("blur", () => {
-        if (nameAnnouncement) nameAnnouncement.textContent = `${komitmenContent.nameAnnouncementPrefix}${nameInput.value.trim() || komitmenContent.defaultName}`;
-      });
-      form.addEventListener("submit", (event) => event.preventDefault());
-    }
-
+    const closing = makeEtikaNode("section", "etika-closing");
+    closing.setAttribute("aria-labelledby", "etika-closing-title");
+    const closingInner = makeEtikaNode("div", "etika-closing__inner");
+    const closingTitle = makeEtikaNode("h2", "etika-closing__title", etikaPage.closing.title);
+    closingTitle.id = "etika-closing-title";
+    const closingButton = makeEtikaLink(etikaPage.closing.button, etikaPage.closing.href, "penutup__cta");
+    const arrow = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    arrow.setAttribute("viewBox", "0 0 20 20");
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.setAttribute("focusable", "false");
+    arrow.innerHTML = '<path d="M3.5 10h12m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"/>';
+    closingButton.append(arrow);
+    closingInner.append(makeEtikaNode("div", "penutup__rule", ""), closingTitle, makeEtikaNode("p", "etika-closing__copy", etikaPage.closing.copy), closingButton);
+    closing.append(closingInner);
+    etikaPageRoot.append(closing);
   }
-
   const penutupContent = window.contentPenutup;
   if (penutupContent) {
     document.querySelectorAll("[data-penutup-text]").forEach((element) => {
@@ -1042,9 +1110,10 @@
     [".etika__eyebrow, .etika__title, .etika__intro", 80, 0],
     [".etika__row", 100, 0],
     [".etika__closing-text, .etika__closing-rule, .etika__button", 80, 0],
-    [".etp-section__header > *, .etp-prose > *", 90, 0],
-    [".etp-sila-card, .etp-local-card", 100, 0],
-    [".etp-closing__inner > *", 100, 0],
+    [".etika-page__section-header > *", 80, 0],
+    [".habit", 100, 0],
+    [".pancasila__row", 90, 0],
+    [".etika-closing__inner > *", 100, 0],
     [".et-page #site-footer", 100, 0],
     [".cekfakta-page__section-header > *", 80, 0],
     [".factcard, .quiz__panel, .cekfakta-page__closing-inner > *", 100, 0],
